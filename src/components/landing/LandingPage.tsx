@@ -452,10 +452,12 @@ export function LandingPage(): ReactElement {
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-surface text-on-surface border border-outline hover:border-outline-strong transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
+              aria-label="Star NetPulse Telemetry on GitHub (opens in new tab)"
+              onClick={() => track('github_star_click', { location: 'header' })}
+              className="hidden sm:inline-flex items-center gap-gutter-xs whitespace-nowrap px-3 py-1.5 rounded-full bg-surface text-on-surface border border-outline hover:border-outline-strong transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
             >
-              <BpIcon name="github" size={15} />
-              <span className="font-mono text-bp-mono-label uppercase">v1.0 · MIT</span>
+              <BpIcon name="star" size={14} className="text-electric-indigo" />
+              <span className="font-mono text-bp-mono-label uppercase">Star on GitHub</span>
             </a>
             <a href="/demo" className={PRIMARY_BTN}>
               <span className="font-label text-bp-label-lg">Open live demo</span>
@@ -486,8 +488,16 @@ export function LandingPage(): ReactElement {
                 {link.label}
               </a>
             ))}
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="font-label text-bp-label-md text-electric-indigo">
-              GitHub · v1.0 · MIT
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Star NetPulse Telemetry on GitHub (opens in new tab)"
+              onClick={() => track('github_star_click', { location: 'header' })}
+              className="inline-flex items-center gap-2 min-h-11 py-2 font-label text-bp-label-md text-electric-indigo"
+            >
+              <BpIcon name="star" size={15} />
+              Star on GitHub
             </a>
           </nav>
         ) : null}
@@ -525,8 +535,16 @@ export function LandingPage(): ReactElement {
                   <span className="font-label text-bp-label-lg">Join Windows beta</span>
                   <BpIcon name="arrowRight" size={16} />
                 </a>
-                <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={GHOST_BTN}>
-                  <span className="font-label text-bp-label-lg">View on GitHub</span>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Star NetPulse Telemetry on GitHub (opens in new tab)"
+                  onClick={() => track('github_star_click', { location: 'hero' })}
+                  className={`${GHOST_BTN} gap-gutter-xs`}
+                >
+                  <BpIcon name="star" size={16} className="text-electric-indigo" />
+                  <span className="font-label text-bp-label-lg">Star on GitHub</span>
                 </a>
               </div>
 
@@ -1090,9 +1108,25 @@ export function LandingPage(): ReactElement {
                   ))}
                 </div>
 
-                <div className="pt-gutter-sm">
-                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={INK_BTN}>
-                    <span className="font-label text-bp-label-lg">Inspect source on GitHub</span>
+                <div className="pt-gutter-sm flex flex-wrap items-center gap-gutter-md">
+                  <a
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Star NetPulse Telemetry on GitHub (opens in new tab)"
+                    onClick={() => track('github_star_click', { location: 'credibility' })}
+                    className={INK_BTN}
+                  >
+                    <span className="font-label text-bp-label-lg">Star on GitHub</span>
+                    <BpIcon name="star" size={16} className="text-signal-lime" />
+                  </a>
+                  <a
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-label text-bp-label-md text-ink-secondary underline underline-offset-4 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo rounded-bp-sm"
+                  >
+                    Read the source
                   </a>
                 </div>
               </div>
@@ -1188,6 +1222,16 @@ export function LandingPage(): ReactElement {
             </div>
             <div className="md:col-span-3 flex flex-col gap-gutter-sm">
               <span className="font-mono text-bp-mono-label text-ink uppercase">Open Source</span>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Star NetPulse Telemetry on GitHub (opens in new tab)"
+                onClick={() => track('github_star_click', { location: 'footer' })}
+                className="font-body text-bp-body-sm text-ink-secondary hover:text-ink"
+              >
+                Star on GitHub
+              </a>
               <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="font-body text-bp-body-sm text-ink-secondary hover:text-ink">GitHub</a>
               <a href={`${GITHUB_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" className="font-body text-bp-body-sm text-ink-secondary hover:text-ink">MIT License</a>
               <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noopener noreferrer" className="font-body text-bp-body-sm text-ink-secondary hover:text-ink">Issues</a>

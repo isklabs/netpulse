@@ -35,6 +35,10 @@ The landing page includes a `#windows-beta` section (`src/components/landing/Win
 - **Public demo guardrail** — `/api/waitlist` is the only marketing mutation allowed on hosted demo hosts (alongside the `/api/router` dry-run); all credential, router-apply and other mutating routes stay blocked.
 - **Click tracking** — hosted landing page renders `LandingAnalytics` (`@vercel/analytics/next`) only when `VERCEL=1` or `NETPULSE_ENABLE_ANALYTICS=1`, with `beforeSend` filtering to URL path `/` only. Custom events: `windows_beta_cta_click` (`hero`, `nav`, `mobile_menu`), `windows_beta_waitlist_submit`, `windows_beta_waitlist_success`, `windows_beta_waitlist_error`. Email addresses are never included in analytics events; the self-hosted app, `/app`, `/demo` and API routes are filtered out.
 
+### GitHub star CTA
+
+Static `Star on GitHub` links (no live star count, zero third-party requests or CSP changes) point to `https://github.com/isklabs/netpulse` from the header pill, hero CTA, engineering-credibility section, mobile menu and footer. On the hosted landing page each click emits `github_star_click` with `location` = `header`, `hero`, `credibility` or `footer`.
+
 ![NetPulse Telemetry landing page — Signal Blueprint design](docs/screenshots/landing.png)
 
 ![NetPulse Telemetry dashboard with health score, KPI cards and RF channel spectrum analyzer](docs/screenshots/dashboard.png)
