@@ -4,7 +4,7 @@ A local-first WiFi telemetry dashboard built with **Next.js 15 (App Router)**, *
 
 The UI is converted from `design-reference.html` into modular React components with the same dark telemetry design system (deep slate, emerald/amber/rose/cyan semantic colours, Inter + JetBrains Mono, bento grid, tabbed panels).
 
-[Live Demo on Vercel](...)
+[Live Demo on Vercel](https://netpulse-two-lovat.vercel.app/)
 
 ### Engineering highlights
 

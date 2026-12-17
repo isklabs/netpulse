@@ -50,9 +50,9 @@ export function PublicDemo(): ReactElement {
   };
 
   return (
-    <div className="bp-scope min-h-screen bg-paper text-on-paper font-body antialiased bp-blueprint-grid flex flex-col">
-      <header className="sticky top-0 z-40 bg-ink text-on-ink border-b border-outline-strong">
-        <div className="max-w-[1360px] mx-auto px-gutter-md md:px-gutter-lg min-h-[48px] py-2 flex flex-wrap items-center justify-between gap-gutter-sm md:gap-gutter-md">
+    <div className="bp-scope min-h-screen bg-dark-surface text-dark-on-surface font-body antialiased flex flex-col">
+      <header className="sticky top-0 z-40 bg-ink text-on-ink border-b border-ink-secondary">
+        <div className="max-w-[1440px] mx-auto px-gutter-md md:px-gutter-lg min-h-[44px] py-2 flex flex-wrap items-center justify-between gap-gutter-sm">
           <div className="flex items-center gap-gutter-sm min-w-0">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-signal-lime text-on-signal-lime shrink-0">
               <span className="w-2 h-2 rounded-full bg-ink" aria-hidden="true" />
@@ -78,47 +78,49 @@ export function PublicDemo(): ReactElement {
             </a>
           </div>
         </div>
+
+        <div className="border-t border-ink-secondary bg-ink-surface">
+          <div className="max-w-[1440px] mx-auto px-gutter-md md:px-gutter-lg py-2 flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm">
+              <SignalMark width={22} height={18} />
+              <span className="font-grotesk text-bp-title-md text-on-ink">NetPulse Telemetry</span>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-ink border border-ink-secondary">
+                <span className="font-mono text-bp-mono-sm text-ink-muted uppercase">Demo dataset</span>
+              </span>
+            </div>
+
+            <nav
+              aria-label="Demo sections"
+              className="flex flex-wrap items-center gap-gutter-xs p-1 rounded-bp-lg bg-ink border border-ink-secondary max-w-full"
+            >
+              {DEMO_PILLS.map((pill) => {
+                const active = pill.id === activeTab;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => selectTab(pill.id)}
+                    className={
+                      active
+                        ? 'min-h-[36px] px-3.5 py-1 rounded-full bg-signal-lime text-on-signal-lime font-label text-bp-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-lime'
+                        : 'min-h-[36px] px-3.5 py-1 rounded-full bg-transparent text-ink-muted hover:text-on-ink font-label text-bp-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-lime'
+                    }
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        </div>
       </header>
 
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-md md:py-gutter-lg flex flex-col gap-gutter-md">
-        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-sm">
-            <SignalMark width={24} height={20} />
-            <span className="font-grotesk text-bp-title-md text-ink">NetPulse Telemetry</span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-surface border border-outline">
-              <span className="font-mono text-bp-mono-sm text-ink-secondary uppercase">Demo dataset</span>
-            </span>
-          </div>
-
-          <nav
-            aria-label="Demo sections"
-            className="flex flex-wrap sm:flex-nowrap items-center gap-gutter-xs p-1 rounded-bp-lg sm:rounded-full bg-surface border border-outline max-w-full sm:overflow-x-auto hide-scrollbar"
-          >
-            {DEMO_PILLS.map((pill) => {
-              const active = pill.id === activeTab;
-              return (
-                <button
-                  key={pill.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => selectTab(pill.id)}
-                  className={
-                    active
-                      ? 'shrink-0 min-h-[36px] px-3.5 py-1 rounded-full bg-ink text-on-ink font-label text-bp-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo'
-                      : 'shrink-0 min-h-[36px] px-3.5 py-1 rounded-full bg-transparent text-ink-secondary hover:text-ink font-label text-bp-label-md transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo'
-                  }
-                >
-                  {pill.label}
-                </button>
-              );
-            })}
-          </nav>
-        </div>
-
-        {noteVisible ? (
-          <div id="setup-note" className="bg-surface border border-outline rounded-bp-lg px-gutter-md md:px-gutter-lg py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+      {noteVisible ? (
+        <div id="setup-note" className="bg-surface text-on-surface border-b border-outline">
+          <div className="max-w-[1440px] mx-auto px-gutter-md md:px-gutter-lg py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
             <div className="flex items-center gap-gutter-sm">
-              <BpIcon name="info" size={20} className="shrink-0 text-electric-indigo" />
+              <BpIcon name="info" size={18} className="shrink-0 text-electric-indigo" />
               <p className="font-body text-bp-body-sm text-ink-secondary">
                 This public demo runs entirely on synthetic data. Self-host NetPulse on your own machine for live
                 scans, diagnostics and router tools.
@@ -127,7 +129,7 @@ export function PublicDemo(): ReactElement {
             <div className="flex items-center gap-gutter-sm shrink-0">
               <a
                 href="/#setup"
-                className="inline-flex items-center justify-center min-h-[44px] px-gutter-md py-2 rounded-full bg-electric-indigo text-on-electric-indigo border border-outline-strong bp-hard-shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
+                className="inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-full bg-electric-indigo text-on-electric-indigo border border-outline-strong bp-hard-shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
               >
                 <span className="font-label text-bp-label-md">View setup guide</span>
               </a>
@@ -136,39 +138,17 @@ export function PublicDemo(): ReactElement {
                 type="button"
                 aria-label="Dismiss demo notice"
                 onClick={() => setNoteVisible(false)}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-paper text-ink-secondary border border-outline hover:border-outline-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
+                className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-paper text-ink-secondary border border-outline hover:border-outline-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
               >
-                <BpIcon name="close" size={18} />
+                <BpIcon name="close" size={16} />
               </button>
             </div>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        <section
-          aria-label="Embedded NetPulse Telemetry application"
-          className="flex-1 bg-surface border border-outline-strong rounded-bp-xl overflow-hidden bp-hard-shadow-md flex flex-col"
-        >
-          <div className="bg-surface-subtle border-b border-outline px-gutter-md py-2.5 flex items-center justify-between gap-gutter-md">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="w-2.5 h-2.5 rounded-full bg-coral border border-outline-strong" />
-              <span className="w-2.5 h-2.5 rounded-full bg-signal-lime border border-outline-strong" />
-              <span className="w-2.5 h-2.5 rounded-full bg-soft-sky border border-outline-strong" />
-            </div>
-            <div className="flex-1 min-w-0 max-w-md px-3 py-1 rounded-full bg-paper border border-outline flex items-center justify-between gap-2">
-              <span id="demo-url-bar" className="font-mono text-bp-mono-sm text-ink-secondary truncate">
-                https://netpulse.local/demo#{activeTab}
-              </span>
-              <span className="shrink-0 whitespace-nowrap font-mono text-bp-mono-sm text-electric-indigo uppercase">READ-ONLY</span>
-            </div>
-            <span className="hidden md:inline font-mono text-bp-mono-sm text-ink-secondary uppercase">
-              SYNTHETIC SNAPSHOT
-            </span>
-          </div>
-
-          <div className="bg-dark-surface text-dark-on-surface lg:max-h-[calc(100vh-220px)] lg:overflow-y-auto">
-            <Dashboard publicDemo />
-          </div>
-        </section>
+      <main className="flex-1 w-full bg-dark-surface text-dark-on-surface">
+        <Dashboard publicDemo />
       </main>
     </div>
   );
