@@ -355,6 +355,6 @@ The public **Signal Blueprint** landing page (`/`) and `/demo` shell use a light
 
 ## License
 
-[MIT](LICENSE) © 2026 isklabs
+[MIT](LICENSE) © 2026 ISK Labs
 
 

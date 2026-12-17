@@ -1183,7 +1183,7 @@ export function LandingPage(): ReactElement {
             <div>
               <h2 className="font-grotesk text-bp-headline-lg-mobile md:text-bp-headline-lg text-ink">Bring your Wi-Fi into focus.</h2>
               <p className="font-mono text-bp-mono-label text-ink mt-2">
-                git clone https://github.com/isklabs/netpulse.git · MIT · 2026 isklabs
+                git clone https://github.com/isklabs/netpulse.git · MIT · 2026 ISK Labs
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-gutter-md">
@@ -1232,7 +1232,6 @@ export function LandingPage(): ReactElement {
               >
                 Star on GitHub
               </a>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="font-body text-bp-body-sm text-ink-secondary hover:text-ink">GitHub</a>
               <a href={`${GITHUB_URL}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" className="font-body text-bp-body-sm text-ink-secondary hover:text-ink">MIT License</a>
               <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noopener noreferrer" className="font-body text-bp-body-sm text-ink-secondary hover:text-ink">Issues</a>
             </div>
@@ -1241,7 +1240,7 @@ export function LandingPage(): ReactElement {
             <span className="font-mono text-bp-mono-sm text-ink-secondary">
               Local-first · Made for people who want to understand their network
             </span>
-            <span className="font-body text-bp-body-sm text-ink-secondary">© 2026 isklabs</span>
+            <span className="font-body text-bp-body-sm text-ink-secondary">© 2026 ISK Labs</span>
           </div>
         </div>
       </footer>
