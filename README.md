@@ -58,7 +58,11 @@ npm test
 npm run build
 # or run all release gates sequentially:
 npm run verify:release
+# verify README + landing test counts match the real Vitest suite:
+npm run check:docs
 ```
+
+Contributor workflow and the README/landing/demo sync checklist live in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 > This project was built and verified on Windows 11 with a live Intel Wi-Fi adapter. Windows uses `netsh`; Linux/macOS parsers are implemented but were not runtime-tested on those hosts.
 

@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify:release": "tsc --noEmit && npm test && npm run build",
-    "screenshots": "node scripts/capture-screenshots.mjs"
+    "screenshots": "node scripts/capture-screenshots.mjs",
+    "check:docs": "node scripts/check-docs-sync.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
