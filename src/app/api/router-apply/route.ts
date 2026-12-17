@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isLoopbackRequest } from '@/lib/api-utils';
+import { isPublicDemoMode } from '@/lib/public-demo';
 import { routerAutomationGuard } from '@/lib/connection-context';
 import { detectConnectionContext } from '@/lib/connection-context-server';
 import {
@@ -39,6 +40,15 @@ const localOnly = (): NextResponse =>
     {
       error: 'Router auto-apply is only available from this device',
       detail: 'Open http://localhost:3000 on the machine running the server. The server binds to loopback.',
+    },
+    { status: 403 },
+  );
+
+const publicDemoDisabled = (): NextResponse =>
+  NextResponse.json(
+    {
+      error: 'Router auto-apply is disabled in the public demo',
+      detail: 'This deployment serves synthetic data only. Run NetPulse locally on 127.0.0.1 for router automation.',
     },
     { status: 403 },
   );
@@ -143,6 +153,7 @@ function previewIsUsable(result: Awaited<ReturnType<typeof runHuaweiOntAutomatio
 }
 
 export async function GET(request: Request): Promise<Response> {
+  if (isPublicDemoMode()) return publicDemoDisabled();
   if (!isLoopbackRequest(request)) return localOnly();
   startRouterArtifactCleanup();
   const url = new URL(request.url);
@@ -175,6 +186,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  if (isPublicDemoMode()) return publicDemoDisabled();
   if (!isLoopbackRequest(request)) return localOnly();
   startRouterArtifactCleanup();
 

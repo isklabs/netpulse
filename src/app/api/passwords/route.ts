@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isLoopbackRequest, parseMode } from '@/lib/api-utils';
 import { demoSavedNetworks } from '@/lib/demo-extras';
+import { isPublicDemoMode } from '@/lib/public-demo';
 import { listSavedNetworks, revealSavedNetwork } from '@/lib/saved-networks';
 
 export const runtime = 'nodejs';
@@ -16,7 +17,17 @@ const localOnlyResponse = (): NextResponse =>
     { status: 403 },
   );
 
+const publicDemoDisabledResponse = (): NextResponse =>
+  NextResponse.json(
+    {
+      error: 'Saved WiFi passwords are disabled in the public demo',
+      detail: 'This deployment serves synthetic data only and never reads saved credentials.',
+    },
+    { status: 403 },
+  );
+
 export async function GET(request: Request): Promise<NextResponse> {
+  if (isPublicDemoMode()) return publicDemoDisabledResponse();
   if (!isLoopbackRequest(request)) return localOnlyResponse();
   const mode = parseMode(request);
   try {
@@ -35,6 +46,7 @@ export async function GET(request: Request): Promise<NextResponse> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  if (isPublicDemoMode()) return publicDemoDisabledResponse();
   if (!isLoopbackRequest(request)) return localOnlyResponse();
   const mode = parseMode(request);
   try {

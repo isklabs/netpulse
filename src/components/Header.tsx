@@ -20,8 +20,10 @@ export function Header({
   notificationPermission,
   onRequestNotifications,
   collector,
+  demoModeLocked = false,
 }: {
   demoMode: boolean;
+  demoModeLocked?: boolean;
   offline?: boolean;
   onDemoModeChange: (next: boolean) => void;
   onScan: () => void;
@@ -127,10 +129,17 @@ export function Header({
           </div>
         </div>
 
-        <div className="flex items-center gap-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low px-gutter-md py-gutter-sm">
-          <span className="font-label text-label-lg text-dark-on-surface-variant">Demo Mode</span>
-          <Toggle checked={demoMode} onChange={onDemoModeChange} label="Toggle demo simulation mode" />
-        </div>
+        {demoModeLocked ? (
+          <div className="flex items-center gap-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low px-gutter-md py-gutter-sm">
+            <Icon name="lock" size={15} className="text-dark-secondary" />
+            <span className="font-label text-label-lg text-dark-on-surface-variant">Public Demo · read-only</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container-low px-gutter-md py-gutter-sm">
+            <span className="font-label text-label-lg text-dark-on-surface-variant">Demo Mode</span>
+            <Toggle checked={demoMode} onChange={onDemoModeChange} label="Toggle demo simulation mode" />
+          </div>
+        )}
 
         <button
           type="button"

@@ -78,6 +78,7 @@ export interface DiagnosticsPanelProps {
   hasUnexportedLiveData?: boolean;
   onCancelDiagnostics: () => void;
   offline?: boolean;
+  publicDemo?: boolean;
 }
 
 const HARDENING_STEPS = [
@@ -153,15 +154,27 @@ export function DiagnosticsPanel(props: DiagnosticsPanelProps): ReactElement {
           />
         </div>
         <div className="lg:col-span-5">
-          <SavedNetworksCard
-            passwords={props.passwords}
-            loading={props.passwordsLoading}
-            revealing={props.revealingName}
-            revealed={props.revealedPasswords}
-            onLoad={props.onLoadPasswords}
-            onReveal={props.onRevealPassword}
-            onHidePassword={props.onForgetPassword}
-          />
+          {props.publicDemo ? (
+            <Card className="flex h-full flex-col gap-gutter-sm p-gutter-lg">
+              <h3 className="flex items-center gap-2 font-title text-title-md text-dark-on-surface">
+                <Icon name="lock" size={16} className="text-dark-secondary" /> Saved Wi-Fi credentials
+              </h3>
+              <p className="font-body text-body-sm text-dark-on-surface-variant">
+                Disabled in the public demo. Saved-network lookup and password reveal require the local
+                loopback-only app on your own machine.
+              </p>
+            </Card>
+          ) : (
+            <SavedNetworksCard
+              passwords={props.passwords}
+              loading={props.passwordsLoading}
+              revealing={props.revealingName}
+              revealed={props.revealedPasswords}
+              onLoad={props.onLoadPasswords}
+              onReveal={props.onRevealPassword}
+              onHidePassword={props.onForgetPassword}
+            />
+          )}
         </div>
       </div>
 

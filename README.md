@@ -11,11 +11,13 @@ The UI is converted from `design-reference.html` into modular React components w
 - **Resilient persistence** — crash-safe atomic JSON stores on local disk with graceful fallback to a bounded in-memory store when the filesystem is read-only/ephemeral (e.g. serverless), FIFO eviction under configurable file/byte caps, and lazy 30-day auto-pruning of diagnostics history.
 - **Security & data integrity** — strict Content-Security-Policy and HTTP security headers, loopback-only Host/Origin/Sec-Fetch-Site guards, per-boot HttpOnly session token against CSRF/DNS rebinding, per-client sliding-window rate limiting (`429` + `Retry-After`), CSV exports with formula-injection sanitization and UTF-8 BOM, and prototype-pollution-safe JSON import/restore with strict schema, numeric and depth validation.
 - **Offline-first PWA & cross-tab sync** — installable PWA with `navigator.onLine` detection, network-first cached read-only APIs while offline, versioned Service Worker caches with automatic cleanup of stale buckets on activate, and `BroadcastChannel`/`localStorage` events that refresh history and comparisons across open tabs.
-- **Automated testing** — 119 passing Vitest unit/integration tests (22 files) plus Playwright E2E coverage for the persistence lifecycle, offline simulation, Huawei ONT automation and security headers, all gated by `npm run verify:release` (`tsc --noEmit && npm test && npm run build`).
+- **Automated testing** — 123 passing Vitest unit/integration tests (23 files) plus Playwright E2E coverage for the persistence lifecycle, offline simulation, Huawei ONT automation and security headers, all gated by `npm run verify:release` (`tsc --noEmit && npm test && npm run build`).
 
 ### Screenshots
 
 Captured in **Demo Mode** with synthetic network data — no real SSIDs, BSSIDs or credentials. Regenerate with `npm run build && npm run screenshots`.
+
+![NetPulse Telemetry landing page — Signal Blueprint design](docs/screenshots/landing.png)
 
 ![NetPulse Telemetry dashboard with health score, KPI cards and RF channel spectrum analyzer](docs/screenshots/dashboard.png)
 
@@ -34,7 +36,9 @@ Captured in **Demo Mode** with synthetic network data — no real SSIDs, BSSIDs 
 ```bash
 npm install
 npm run dev
-# open http://127.0.0.1:3000
+# landing page:    http://127.0.0.1:3000
+# live dashboard:  http://127.0.0.1:3000/app
+# public demo:     http://127.0.0.1:3000/demo
 ```
 
 `npm run dev` and `npm start` bind to `127.0.0.1` on purpose: saved WiFi keys are readable only through loopback, and the app should not expose OS tooling to the LAN. Open the dashboard from the machine running the server.
@@ -167,6 +171,8 @@ Copy `.env.example` to `.env.local` (self-hosted) or configure the same keys in 
 | `NETPULSE_DIAGNOSTICS_MAX_BYTES` | `524288` | Max serialized diagnostics history bytes (512 KiB) |
 | `NETPULSE_DIAGNOSTICS_RETENTION_DAYS` | `30` | Lazy retention window for live diagnostics records |
 | `NETPULSE_DIAGNOSTICS_MAX_PER_MINUTE` | `12` | Per-client sliding-window cap for `/api/speed-diagnostics` (429 + `Retry-After`) |
+| `NETPULSE_PUBLIC_DEMO` | `0` | Set `1` on a hosted deploy to serve the read-only synthetic `/demo` (forces Demo Mode, blocks saved credentials/router automation) |
+| `NETPULSE_PUBLIC_DEMO_SECRET` | built-in fallback | Optional stable session-cookie secret for multi-instance public demo hosting |
 | `NETPULSE_NO_OPEN` | `0` | Set `1` so `npm run start:open` / Windows launcher skips opening a browser |
 | `ROUTER_GATEWAY_IP` | auto-detected | Optional server-side router admin gateway override in `.env.local` |
 | `NEXT_PUBLIC_ROUTER_GATEWAY_IP` | auto-detected | Optional browser-visible gateway override; rebuild after changing |
@@ -180,7 +186,7 @@ Copy `.env.example` to `.env.local` (self-hosted) or configure the same keys in 
 ### Deployment modes: self-hosted vs Vercel
 
 - **Self-hosted Node (recommended):** `npm run build && npm start` (or `npm run start:open` / `launch-windows.bat`) on the machine whose Wi-Fi and network you are analysing. Full fidelity works: native OS probes (`netsh`, `nmcli`, `wdutil`, `ping`, ARP), saved-network lookup, in-process 24h trend monitor, persistent `.data/` history, and Playwright Huawei ONT automation. Keep `NETPULSE_DATA_DIR` on a writable persistent disk; use the portable JSON export/import for backups. The server binds to `127.0.0.1` by design.
-- **Vercel / serverless:** the Next.js UI builds and serves, but this app is intentionally loopback-only (Host + per-boot HttpOnly session cookie + Origin/Sec-Fetch-Site checks), so public serverless API routes are rejected unless you deliberately change the security model. Vercel's filesystem is ephemeral/read-only: storage automatically falls back to the bounded in-memory store (`NETPULSE_MEMORY_FALLBACK_*`) and resets on cold starts, background trend timers do not survive invocations, and OS commands / Playwright browsers are unavailable. Use Vercel only for Demo Mode / UI previews or a static shell, and export/import JSON backups for any history you need to keep. Live hardware diagnostics and router tooling require a persistent self-hosted Node host/VPS.
+- **Vercel / serverless:** the Next.js UI builds and serves, but this app is intentionally loopback-only by default (Host + per-boot HttpOnly session cookie + Origin/Sec-Fetch-Site checks). For a hosted public demo, set `NETPULSE_PUBLIC_DEMO=1`: middleware allows non-loopback hosts only for demo-safe GET routes and the router dry-run (still requiring the session cookie, same-origin checks and CSP), `parseMode()` forces every API route to `demo`, and `/api/passwords`, `/api/router-apply` and `/api/security` mutations are blocked. The landing page lives at `/`, the public demo wrapper at `/demo`, and the local live dashboard at `/app`. Vercel's filesystem is ephemeral/read-only: storage automatically falls back to the bounded in-memory store (`NETPULSE_MEMORY_FALLBACK_*`) and resets on cold starts, background trend timers do not survive invocations, and OS commands / Playwright browsers are unavailable. Live hardware diagnostics and router tooling require a persistent self-hosted Node host/VPS.
 
 ### Local launcher
 
@@ -273,7 +279,7 @@ All route handlers are `runtime = 'nodejs'` (child_process, dgram, dns) and `dyn
 npm test
 ```
 
-Current suite: **119 tests / 22 files** (including Playwright-driven E2E tests), covering:
+Current suite: **123 tests / 23 files** (including Playwright-driven E2E tests), covering:
 
 - Windows `netsh` networks + interface parsing (BSSID blocks, BSS Load, inferred width, security)
 - Linux `nmcli` escaped-colon terse parsing and `iwlist` cells
@@ -314,7 +320,9 @@ Current suite: **119 tests / 22 files** (including Playwright-driven E2E tests),
 
 ## Design fidelity
 
-`design-reference.html` is preserved untouched. Design tokens (surface `#0B0F17`, container `#111827`, borders `border-white/10`, emerald/amber/rose/cyan semantics, 6/8/12/16 px radii, Inter + JetBrains Mono, mono tabular metrics) are replicated in `tailwind.config.ts`. The header, four KPI cards, spectrum analyzer, five-tab structure and card density follow the reference; diagnostics extend it with router, security, DNS, trend, history and preflight cards.
+`design-reference.html` is kept as the original visual reference. Design tokens (surface `#0B0F17`, container `#111827`, borders `border-white/10`, emerald/amber/rose/cyan semantics, 6/8/12/16 px radii, Inter + JetBrains Mono, mono tabular metrics) are replicated in `tailwind.config.ts`. The header, four KPI cards, spectrum analyzer, five-tab structure and card density follow the reference; diagnostics extend it with router, security, DNS, trend, history and preflight cards.
+
+The public **Signal Blueprint** landing page (`/`) and `/demo` shell use a light editorial-technical system (warm paper `#F4F1EA`, ink `#121417`, electric indigo `#4B4BFF`, signal lime `#C9F158`, Space Grotesk + Inter + JetBrains Mono) with tokens prefixed in `tailwind.config.ts` so the dark dashboard theme stays untouched.
 
 ---
 

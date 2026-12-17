@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { parseFiveGhzProfileParam, parseMode } from '@/lib/api-utils';
 import { classifyConnectionContext, inferInterfaceType } from '@/lib/connection-context';
 import { demoGateway, demoScan } from '@/lib/demo';
+import { demoSecurity } from '@/lib/demo-extras';
 import {
   applyResolvedGateway,
   normalizeRouterGateway,
@@ -136,6 +137,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     const fiveGhzProfile: FiveGhzProfileId =
       parseFiveGhzProfile(body.profile) ?? parseFiveGhzProfileParam(request);
     if (body.action === 'reset-mac') {
+      if (mode === 'demo') {
+        return NextResponse.json({
+          ok: true,
+          security: { security: demoSecurity(), gateway: demoGateway(), warnings: [] },
+        });
+      }
       const gateway = await getGatewayInfo();
       await resetGatewayBaseline(gateway);
       const security = await getSecuritySnapshot(null, gateway, null);

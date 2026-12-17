@@ -162,8 +162,8 @@ export interface DashboardController {
   };
 }
 
-export function useDashboardController(): DashboardController {
-  const [mode, setMode] = useState<DataMode>('live');
+export function useDashboardController(options: { initialMode?: DataMode } = {}): DashboardController {
+  const [mode, setMode] = useState<DataMode>(options.initialMode ?? 'live');
   const [activeTab, setActiveTab] = useState<DashboardTab>('5ghz');
   const [streaming, setStreaming] = useState(true);
   const [storedFiveGhzProfile, setStoredFiveGhzProfile] = useLocalStorageState<string>(

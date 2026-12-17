@@ -3,6 +3,7 @@ import { parseMode } from '@/lib/api-utils';
 import { demoGateway } from '@/lib/demo';
 import { demoSecurity } from '@/lib/demo-extras';
 import { getGatewayInfo } from '@/lib/network-info';
+import { isPublicDemoMode } from '@/lib/public-demo';
 import { getSecuritySnapshot, resetGatewayBaseline } from '@/lib/security';
 import { scanWifi } from '@/lib/wifi-scanner';
 
@@ -34,6 +35,15 @@ export async function GET(request: Request): Promise<NextResponse> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  if (isPublicDemoMode()) {
+    return NextResponse.json(
+      {
+        error: 'Security mutations are disabled in the public demo',
+        detail: 'Reset MAC baseline requires the loopback-only local app.',
+      },
+      { status: 403 },
+    );
+  }
   try {
     const body = (await request.json().catch(() => ({}))) as { action?: string };
     if (body.action === 'reset-mac') {

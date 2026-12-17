@@ -8,7 +8,7 @@ describe('offline-first PWA assets', () => {
     const config = manifest();
     expect(config.name).toContain('NetPulse Telemetry');
     expect(config.short_name).toBe('NetPulse');
-    expect(config.start_url).toBe('/');
+    expect(config.start_url).toBe('/app');
     expect(config.display).toBe('standalone');
     expect(config.theme_color).toBe('#0B0F17');
     expect(config.icons?.length).toBeGreaterThan(0);
@@ -22,7 +22,7 @@ describe('offline-first PWA assets', () => {
     expect(source).toContain("self.addEventListener('fetch'");
     expect(source).toContain("self.addEventListener('message'");
     expect(source).toContain('CACHE_URLS');
-    expect(source).toContain("const VERSION = 'v2'");
+    expect(source).toContain("const VERSION = 'v3'");
     expect(source).toContain('const SHELL_CACHE = `netpulse-shell-${VERSION}`');
     expect(source).toContain('const STATIC_CACHE = `netpulse-static-${VERSION}`');
     expect(source).toContain('const API_CACHE = `netpulse-api-${VERSION}`');
@@ -30,7 +30,7 @@ describe('offline-first PWA assets', () => {
     expect(source).toContain('key.startsWith(CACHE_PREFIX) && !keep.has(key)');
     expect(source).toContain('caches.delete(key)');
     expect(source).toContain('self.clients.claim()');
-    expect(source).toContain("const SHELL_URLS = ['/', '/manifest.webmanifest', '/icon.svg']");
+    expect(source).toContain("const SHELL_URLS = ['/app', '/demo', '/manifest.webmanifest', '/icon.svg']");
     expect(source).toContain("request.method !== 'GET'");
     expect(source).toContain("request.mode === 'navigate'");
     expect(source).toContain('/api/history');

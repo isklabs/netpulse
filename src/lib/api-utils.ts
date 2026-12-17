@@ -1,7 +1,9 @@
 import type { DataMode } from './types';
+import { isPublicDemoMode } from './public-demo';
 import { DEFAULT_FIVEG_PROFILE, parseFiveGhzProfile, type FiveGhzProfileId } from './regulatory';
 
 export function parseMode(request: Request): DataMode {
+  if (isPublicDemoMode()) return 'demo';
   try {
     const url = new URL(request.url);
     return url.searchParams.get('mode') === 'demo' ? 'demo' : 'live';

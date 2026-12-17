@@ -4,10 +4,16 @@ import {
   checkLocalRequest,
   isApiPath,
 } from '@/lib/local-security';
+import { isPublicDemoBlockedPath, isPublicDemoMode } from '@/lib/public-demo';
 
 // One high-entropy token per middleware/server boot. It is never injected into HTML
 // or JS; browsers receive it as an HttpOnly SameSite=Strict cookie on the page load.
-const SESSION_TOKEN = `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
+// Public demo deployments use a stable token because serverless isolates may scale
+// horizontally; the route surface is forced read-only synthetic data in that mode.
+const PUBLIC_DEMO_TOKEN = `public-demo-${process.env.NETPULSE_PUBLIC_DEMO_SECRET ?? 'netpulse-demo-session-v1'}`;
+const SESSION_TOKEN = isPublicDemoMode()
+  ? PUBLIC_DEMO_TOKEN
+  : `${crypto.randomUUID().replace(/-/g, '')}${crypto.randomUUID().replace(/-/g, '')}`;
 
 function forbidden(reason: string | null): NextResponse {
   return NextResponse.json(
@@ -26,10 +32,22 @@ function forbidden(reason: string | null): NextResponse {
 export function middleware(request: NextRequest): NextResponse {
   const host = request.headers.get('host');
   const pathname = request.nextUrl.pathname;
+  const publicDemo = isPublicDemoMode();
 
   // Public readiness probe for uptime monitors / Vercel health checks.
   if (pathname === '/api/health' && (request.method === 'GET' || request.method === 'HEAD')) {
     return NextResponse.next();
+  }
+
+  if (publicDemo && isPublicDemoBlockedPath(pathname)) {
+    return NextResponse.json(
+      {
+        error: 'Not available in the public demo',
+        detail: 'Saved credentials and router automation require the loopback-only local app.',
+        code: 'public-demo-blocked',
+      },
+      { status: 403, headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 
   if (isApiPath(pathname)) {
@@ -44,6 +62,7 @@ export function middleware(request: NextRequest): NextResponse {
       protocol,
       cookieToken: cookie,
       expectedToken: SESSION_TOKEN,
+      publicDemo,
     });
     if (!check.ok) return forbidden(check.reason);
     return NextResponse.next();
@@ -65,5 +84,5 @@ export function middleware(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ['/', '/api/:path*'],
+  matcher: ['/', '/app', '/demo', '/api/:path*'],
 };

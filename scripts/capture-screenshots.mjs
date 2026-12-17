@@ -131,6 +131,12 @@ async function main() {
     const page = await context.newPage();
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('h1', { timeout: 20_000 });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: path.join(outDir, 'landing.png') });
+    console.log('captured landing.png');
+
+    await page.goto(`${baseUrl}/app`, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('h1', { timeout: 20_000 });
 
     const demoSwitch = page.getByRole('switch', { name: 'Toggle demo simulation mode' });
     if ((await demoSwitch.getAttribute('aria-checked')) !== 'true') {

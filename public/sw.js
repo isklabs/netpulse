@@ -1,12 +1,12 @@
 /* NetPulse Telemetry lightweight offline-first service worker. */
 // Bump VERSION on each release that changes the app shell/assets so outdated
 // cache buckets are deleted during activate and fresh UI assets are served.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE_PREFIX = 'netpulse-';
 const SHELL_CACHE = `netpulse-shell-${VERSION}`;
 const STATIC_CACHE = `netpulse-static-${VERSION}`;
 const API_CACHE = `netpulse-api-${VERSION}`;
-const SHELL_URLS = ['/', '/manifest.webmanifest', '/icon.svg'];
+const SHELL_URLS = ['/app', '/demo', '/manifest.webmanifest', '/icon.svg'];
 /** Read-only endpoints safe to cache for offline history viewing/export. */
 const API_CACHE_PATHS = [
   '/api/history',
@@ -51,7 +51,7 @@ async function precacheShell() {
         const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
         if (!response.ok) return;
         await shellCache.put(url, response.clone());
-        if (url === '/') {
+        if (url === '/app') {
           const html = await response.text();
           const assets = discoverShellAssets(html);
           const staticCache = await caches.open(STATIC_CACHE);
@@ -133,12 +133,22 @@ self.addEventListener('message', (event) => {
 
 async function handleNavigation(request) {
   const shellCache = await caches.open(SHELL_CACHE);
+  let pathname = '/app';
+  try {
+    const url = new URL(request.url);
+    pathname = url.pathname === '/demo' ? '/demo' : '/app';
+  } catch {
+    // use default app shell
+  }
   try {
     const response = await fetch(request);
-    if (response && response.ok) await shellCache.put('/', response.clone());
+    if (response && response.ok && pathname === new URL(request.url).pathname) {
+      await shellCache.put(pathname, response.clone());
+    }
     return response;
   } catch {
-    const cached = (await shellCache.match('/')) || (await shellCache.match('/index.html'));
+    const cached =
+      (await shellCache.match(pathname)) || (await shellCache.match('/app')) || (await shellCache.match('/'));
     if (cached) return cached;
     return new Response(
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>NetPulse Offline</title></head><body><h1>NetPulse is offline</h1><p>Open NetPulse once while online to cache the app shell and history.</p></body></html>',

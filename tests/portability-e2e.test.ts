@@ -313,7 +313,7 @@ describe('portability lifecycle end-to-end (Playwright)', () => {
       let rateLimited = false;
       await installStubRoutes(page, () => rateLimited);
 
-      const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+      const response = await page.goto(`${baseUrl}/app`, { waitUntil: 'domcontentloaded' });
       expect(response?.headers()['x-content-type-options']).toBe('nosniff');
       expect(response?.headers()['x-frame-options']).toBe('DENY');
       expect(response?.headers()['referrer-policy']).toBe('strict-origin-when-cross-origin');
@@ -453,7 +453,7 @@ describe('portability lifecycle end-to-end (Playwright)', () => {
       });
       try {
         await installStubRoutes(page);
-        await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+        await page.goto(`${baseUrl}/app`, { waitUntil: 'domcontentloaded' });
         await page.getByText('Studio_5G_Core').first().waitFor({ state: 'visible', timeout: 30_000 });
         const healthResponse = await fetch(`${baseUrl}/api/health`);
         expect(healthResponse.status).toBe(200);

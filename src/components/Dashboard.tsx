@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { BandPanel } from '@/components/BandTables';
 import { DiagnosticsPanel } from '@/components/DiagnosticsPanel';
 import { HotspotGuide } from '@/components/HotspotGuide';
@@ -39,9 +39,24 @@ function PanelLoading({ label }: { label: string }): ReactElement {
   );
 }
 
-export function Dashboard(): ReactElement {
-  const ctl = useDashboardController();
+export function Dashboard({ publicDemo = false }: { publicDemo?: boolean } = {}): ReactElement {
+  const ctl = useDashboardController({ initialMode: publicDemo ? 'demo' : 'live' });
   const [dismissedPreflight, setDismissedPreflight] = useState(false);
+
+  useEffect(() => {
+    const handleSelectTab = (event: Event): void => {
+      const tab = (event as CustomEvent<string>).detail;
+      if (tab === '5ghz' || tab === '24ghz' || tab === 'walktest' || tab === 'lan' || tab === 'diagnostics') {
+        ctl.setActiveTab(tab);
+      }
+    };
+    window.addEventListener('netpulse:select-tab', handleSelectTab);
+    return () => window.removeEventListener('netpulse:select-tab', handleSelectTab);
+  }, [ctl]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('netpulse:tab-changed', { detail: ctl.activeTab }));
+  }, [ctl.activeTab]);
   const [dismissedScanIssue, setDismissedScanIssue] = useState(false);
   const [autoApplyOpen, setAutoApplyOpen] = useState(false);
   const accessPoints = ctl.scanData?.scan.accessPoints ?? [];
@@ -87,6 +102,7 @@ export function Dashboard(): ReactElement {
         notificationPermission={ctl.notificationPermission}
         onRequestNotifications={ctl.requestNotifications}
         collector={ctl.collector}
+        demoModeLocked={publicDemo}
       />
 
       {ctl.mode === 'demo' ? (
@@ -447,6 +463,7 @@ export function Dashboard(): ReactElement {
               hasUnexportedLiveData={ctl.hasUnexportedLiveData}
               onCancelDiagnostics={ctl.actions.cancelDiagnostics}
               offline={ctl.isOffline && ctl.mode === 'live'}
+              publicDemo={publicDemo}
             />
           ) : null}
         </div>

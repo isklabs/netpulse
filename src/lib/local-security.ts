@@ -1,3 +1,5 @@
+import { isPublicDemoRequestAllowed } from './public-demo';
+
 export const NETPULSE_SESSION_COOKIE = 'netpulse_local_session';
 /** Saved WiFi passphrases are auto-masked after this delay. */
 export const PASSWORD_REVEAL_TIMEOUT_MS = 15_000;
@@ -58,6 +60,8 @@ export interface LocalRequestCheckInput {
   protocol: string;
   cookieToken: string | null;
   expectedToken: string;
+  /** Hosted public demo: allow non-loopback hosts for demo-safe API routes only. */
+  publicDemo?: boolean;
 }
 
 export interface LocalRequestCheck {
@@ -71,7 +75,9 @@ export interface LocalRequestCheck {
  * requests fail the cookie/origin/site checks.
  */
 export function checkLocalRequest(input: LocalRequestCheckInput): LocalRequestCheck {
-  if (!isLoopbackHost(input.host)) return { ok: false, reason: 'non-loopback-host' };
+  const nonLoopbackAllowed =
+    input.publicDemo === true && isPublicDemoRequestAllowed(input.method, input.pathname);
+  if (!isLoopbackHost(input.host) && !nonLoopbackAllowed) return { ok: false, reason: 'non-loopback-host' };
   if (!input.cookieToken || input.cookieToken !== input.expectedToken) return { ok: false, reason: 'missing-session-token' };
   if (requiresStrictRequestChecks(input.method, input.pathname)) {
     if (input.origin && !isSameOrigin(input.origin, input.protocol, input.host)) {

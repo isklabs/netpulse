@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'NetPulse',
     description:
       'Local-first WiFi analyzer, network diagnostics, connection comparison and offline-capable telemetry dashboard.',
-    start_url: '/',
+    start_url: '/app',
     scope: '/',
     display: 'standalone',
     orientation: 'any',

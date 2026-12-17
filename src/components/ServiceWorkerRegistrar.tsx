@@ -21,6 +21,7 @@ export function ServiceWorkerRegistrar(): null {
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production') return;
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    if (!window.location.pathname.startsWith('/app') && !window.location.pathname.startsWith('/demo')) return;
     let cancelled = false;
 
     const register = async (): Promise<void> => {
