@@ -17,6 +17,15 @@ The UI is converted from `design-reference.html` into modular React components w
 
 Captured in **Demo Mode** with synthetic network data — no real SSIDs, BSSIDs or credentials. Regenerate with `npm run build && npm run screenshots`.
 
+### Product tour video
+
+The landing page embeds a 33-second muted, captioned walkthrough of the public demo at `/#watch`:
+
+- `public/media/netpulse-tour.mp4` — 1440×810, 30 fps H.264 (~3.7 MB)
+- `public/media/netpulse-tour-poster.webp` — poster frame for reduced-motion/first paint
+
+It autoplays only when scrolled into view, loops, respects `prefers-reduced-motion`, and exposes a visible Play/Pause button.
+
 ![NetPulse Telemetry landing page — Signal Blueprint design](docs/screenshots/landing.png)
 
 ![NetPulse Telemetry dashboard with health score, KPI cards and RF channel spectrum analyzer](docs/screenshots/dashboard.png)

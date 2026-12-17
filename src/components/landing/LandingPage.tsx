@@ -2,6 +2,7 @@
 
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { BpIcon, SignalMark, type BpIconName } from './BpIcon';
+import { ProductTourVideo } from './ProductTourVideo';
 
 const GITHUB_URL = 'https://github.com/isklabs/netpulse';
 
@@ -598,7 +599,36 @@ export function LandingPage(): ReactElement {
           </div>
         </section>
 
-        {/* 3. PRINCIPLES STRIP */}
+        {/* 3. PRODUCT TOUR VIDEO */}
+        <section id="watch" className="max-w-[1200px] mx-auto px-gutter-lg pb-section-md md:pb-section-lg">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-lg mb-gutter-lg">
+            <div>
+              <span className={`${EYEBROW} text-electric-indigo`}>PRODUCT TOUR · 33 SECONDS</span>
+              <h2 className="font-grotesk text-bp-headline-lg-mobile md:text-bp-headline-lg text-ink mt-2 text-balance">
+                Watch NetPulse diagnose a network.
+              </h2>
+            </div>
+            <p className="font-body text-bp-body-md text-ink-secondary max-w-md text-pretty">
+              A real walkthrough of the public demo — channel scan, walk-test heatmap, LAN devices, and the router + DNS
+              checklist. Muted, captioned, no sign-up.
+            </p>
+          </div>
+
+          <div className="bg-paper border border-outline-strong rounded-bp-xl overflow-hidden bp-hard-shadow-md">
+            <div className="bg-surface-subtle border-b border-outline px-gutter-md py-2.5 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
+              <span className="font-mono text-bp-mono-sm text-ink-secondary">Product tour · 0:33 · synthetic data</span>
+              <a
+                href="/demo"
+                className="font-label text-bp-label-md text-electric-indigo hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo rounded-bp-sm whitespace-nowrap"
+              >
+                Open live demo →
+              </a>
+            </div>
+            <ProductTourVideo />
+          </div>
+        </section>
+
+        {/* 4. PRINCIPLES STRIP */}
         <section className="border-y border-outline bg-surface">
           <div className="max-w-[1200px] mx-auto px-gutter-lg">
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline">
