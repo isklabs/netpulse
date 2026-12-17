@@ -91,11 +91,11 @@ export function demoTrend(): TrendPayload {
 export function demoTelemetrySample(previous: TelemetrySample | null): TelemetrySample {
   const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
   const nodes = [
-    { bssid: '74:83:C2:9A:14:02', ssid: 'Studio_5G_Core', band: '5' as const, speed: 1201 },
-    { bssid: '74:83:C2:9A:14:10', ssid: 'Studio_6E_Mesh', band: '6' as const, speed: 2402 },
-    { bssid: '74:83:C2:9A:14:01', ssid: 'Studio_IoT_24', band: '2.4' as const, speed: 144 },
+    { bssid: '98:F0:83:9A:14:02', ssid: 'Studio_5G_Core', band: '5' as const, speed: 1201 },
+    { bssid: '98:F0:83:9A:14:10', ssid: 'Studio_6E_Mesh', band: '6' as const, speed: 2402 },
+    { bssid: '98:F0:83:9A:14:01', ssid: 'Studio_IoT_24', band: '2.4' as const, speed: 144 },
   ];
-  const fallbackNode = { bssid: '74:83:C2:9A:14:02', ssid: 'Studio_5G_Core', band: '5' as const, speed: 1201 };
+  const fallbackNode = { bssid: '98:F0:83:9A:14:02', ssid: 'Studio_5G_Core', band: '5' as const, speed: 1201 };
   const previousNode = nodes.find((candidate) => candidate.bssid === previous?.bssid) ?? fallbackNode;
   const node = (Math.random() < 0.04 ? nodes[Math.floor(Math.random() * nodes.length)] : undefined) ?? previousNode;
   const nodeOffset = node.band === '2.4' ? -8 : node.band === '6' ? 4 : 0;
