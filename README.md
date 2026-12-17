@@ -34,7 +34,7 @@ Captured in **Demo Mode** with synthetic network data — no real SSIDs, BSSIDs 
 ```bash
 npm install
 npm run dev
-# open http://localhost:3000
+# open http://127.0.0.1:3000
 ```
 
 `npm run dev` and `npm start` bind to `127.0.0.1` on purpose: saved WiFi keys are readable only through loopback, and the app should not expose OS tooling to the LAN. Open the dashboard from the machine running the server.
@@ -79,7 +79,7 @@ The **Preflight** card and startup banner show exactly which tool/permission is 
 - **Offline-first PWA** — `/manifest.webmanifest` (Next.js `app/manifest.ts`) and a lightweight production service worker (`/sw.js`) precache the app shell HTML, Next.js static chunks/styles/fonts, and read-only APIs (`/api/history`, `/api/trend`, `/api/diagnostics-history`, `/api/collector`, `/api/preflight`, `/api/connection-context`, `/api/report`) with network-first cache fallback. After one online visit users can reopen NetPulse while completely offline and still view cached history/trend comparisons and export CSV/JSON backups; `/api/stream` and mutations are never cached, and registration is skipped in development to avoid stale HMR chunks. All cache buckets carry a `VERSION` suffix (`netpulse-shell-v2`, `netpulse-static-v2`, `netpulse-api-v2`); the `activate` handler deletes any older `netpulse-*` buckets and claims clients so new deployments serve fresh assets immediately.
 - **Health check** — unauthenticated `GET /api/health` returns `{ ok: true, storageBackend, timestamp }` with `Cache-Control: no-store` for uptime monitors and Vercel health checks; it bypasses the session-token middleware for GET/HEAD only and never triggers network probes.
 - **Windows WiFi diagnostics** — `/api/preflight` and the Windows scanner detect disabled Location Services, powered-off/disabled radios, disconnected adapters and masked BSSIDs. Banners link directly to `ms-settings:privacy-location` / `ms-settings:network-wifi`.
-- **Mesh & repeater roaming awareness** — SSE telemetry now includes active BSSID, SSID, band and link speed; walk-test room samples store all of them. The UI shows BSSID transitions and a roaming count. **Export Heatmap PNG** renders the floorplan, coloured rooms, BSSID/band/link labels and legend onto a clean canvas.
+- **Mesh & repeater roaming awareness** — SSE telemetry includes active BSSID, SSID, band and link speed; walk-test room samples store all of them. The UI shows BSSID transitions and a roaming count. **Export Heatmap PNG** renders the floorplan, coloured rooms, BSSID/band/link labels and legend onto a clean canvas.
 - **Launcher & collector status** — `npm run start:open` (and `launch-windows.bat`) builds if `BUILD_ID` is missing, picks the next free loopback port, starts the server and opens the browser (`NETPULSE_NO_OPEN=1` disables the browser). `/api/collector` reports whether the 24h monitor is recording, last/next sample, last error and `.data/` disk usage, shown in the header and trend card.
 - **Huawei automation hardening** — guaranteed logout before browser close, Huawei-specific lockout/already-logged-in login messages, ISP-locked field detection that blocks Apply, DFS guardrails with one-click CH 36/149 fallback, captured `previousConfig` + preview-token rollback flow, post-apply local channel/DNS verification, and screenshot TTL cleanup (1 hour) with **Delete Screenshots Now**.
 
@@ -315,5 +315,11 @@ Current suite: **119 tests / 22 files** (including Playwright-driven E2E tests),
 ## Design fidelity
 
 `design-reference.html` is preserved untouched. Design tokens (surface `#0B0F17`, container `#111827`, borders `border-white/10`, emerald/amber/rose/cyan semantics, 6/8/12/16 px radii, Inter + JetBrains Mono, mono tabular metrics) are replicated in `tailwind.config.ts`. The header, four KPI cards, spectrum analyzer, five-tab structure and card density follow the reference; diagnostics extend it with router, security, DNS, trend, history and preflight cards.
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 isklabs
 
 
