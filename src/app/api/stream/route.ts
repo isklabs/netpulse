@@ -10,7 +10,9 @@ import { getWifiInterface } from '@/lib/wifi-scanner';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 3600;
+// Vercel Pro rejects values above 1800s (Hobby caps at 300s). Browsers reconnect
+// EventSource automatically when a long-lived SSE function hits this limit.
+export const maxDuration = 1800;
 
 function buildAlerts(sample: TelemetrySample): TelemetryAlert[] {
   const alerts: TelemetryAlert[] = [];
