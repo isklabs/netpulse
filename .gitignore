@@ -1,0 +1,44 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# local environment overrides (never commit credentials/gateway overrides; example stays tracked)
+.env
+.env*
+!.env.example
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# local runtime data (snapshots, trends, diagnostics history, known devices)
+.data/
+/.data/
+
+# Playwright reports, traces, artifacts and auth state
+/playwright-report/
+/blob-report/
+/test-results/
+/playwright/.cache/
+/playwright/.auth/
+/playwright-report*.zip
+/ux-artifacts/
+
+# local UX verification artifacts
+/.ux-evidence/
+/ux-evidence/
+/ux-scripts/
+
+# logs
+*.log
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+*.tsbuildinfo

@@ -1,0 +1,895 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetPulse Telemetry — WiFi &amp; Network Diagnostics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#10B981',
+        'on-primary': '#002113',
+        'secondary': '#06B6D4',
+        'on-secondary': '#001F26',
+        'optimal': '#10B981',
+        'on-optimal': '#002113',
+        'warning': '#F59E0B',
+        'on-warning': '#1F1300',
+        'congestion': '#F43F5E',
+        'on-congestion': '#1E1E1E',
+        'accent-cyan': '#06B6D4',
+        'dark-surface': '#0B0F17',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-container-low': '#0E131D',
+        'dark-surface-container': '#111827',
+        'dark-surface-container-high': '#182032',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-outline-variant': '#1E293B',
+        'dark-primary': '#10B981',
+        'dark-on-primary': '#002113',
+        'dark-primary-container': '#003824',
+        'dark-on-primary-container': '#6FFBBE',
+        'dark-secondary': '#06B6D4',
+        'dark-on-secondary': '#001F26',
+        'dark-secondary-container': '#003640',
+        'dark-on-secondary-container': '#ACEDFF',
+        'dark-error': '#F43F5E',
+        'dark-on-error': '#1E1E1E',
+        'dark-error-container': '#4C0519',
+        'dark-on-error-container': '#FECDD3',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-xl': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .scan-pulse-ring {
+      animation: pulse-ring 2s cubic-bezier(0.2, 0, 0, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] w-full max-w-[1440px] mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- TOP HEADER: Brand, Health Score Gauge, Demo Mode Toggle, Pulsing Scan Network CTA -->
+    <header class="bg-dark-surface-container border border-dark-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px] text-dark-secondary" aria-hidden="true">cell_tower</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">NetPulse Telemetry</h1>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" id="live-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-dark-primary" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" id="live-status-text">AP Connected</span>
+            </span>
+          </div>
+          <p class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant" data-design-text-token="mono-sm" id="header-interface-meta">
+            wlan0 · Studio_5G_Core · 74:83:C2:9A:14:02 · 192.168.1.42
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-md lg:gap-gutter-lg">
+        <!-- WiFi Health Score Gauge (0-100) -->
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant">
+          <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 48 48" class="w-12 h-12 -rotate-90" aria-hidden="true">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="#1E293B" stroke-width="4.5"></circle>
+              <circle id="health-gauge-arc" cx="24" cy="24" r="19" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="9.55" style="transition: stroke-dashoffset 400ms cubic-bezier(0.2,0,0,1), stroke 200ms ease;"></circle>
+            </svg>
+            <span id="health-score-value" class="absolute font-mono text-mono-md tabular-nums font-bold text-dark-on-surface" data-design-text-token="mono-md">92</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">WiFi Health</span>
+            <span id="health-score-label" class="font-body text-body-sm text-dark-primary font-medium" data-design-text-token="body-sm">Optimal (92/100)</span>
+          </div>
+        </div>
+
+        <!-- Demo Mode Toggle -->
+        <div class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant">
+          <span class="font-label text-label-lg text-dark-on-surface-variant" data-design-text-token="label-lg">Demo Mode</span>
+          <button id="demo-mode-toggle" type="button" role="switch" aria-checked="true" aria-label="Toggle Demo Mode live simulation" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-dark-primary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+            <span id="demo-mode-thumb" class="pointer-events-none inline-block h-4 w-4 translate-x-6 rounded-full bg-dark-on-primary transition-transform duration-state-change"></span>
+          </button>
+        </div>
+
+        <!-- Pulsing Scan Network CTA -->
+        <!-- COMPONENT: button-with-icon -->
+        <button id="scan-network-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="relative inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg font-semibold transition-colors duration-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+          <span class="relative flex h-2.5 w-2.5 items-center justify-center" aria-hidden="true">
+            <span class="scan-pulse-ring absolute inline-flex h-full w-full rounded-full bg-dark-on-primary"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-dark-on-primary"></span>
+          </span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">radar</span>
+          <span id="scan-btn-label" data-design-text-token="label-lg">Scan Network</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 4 KPI SUMMARY CARDS -->
+    <section aria-label="Key Network Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+      <!-- KPI 1: Best 2.4 GHz Channel -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Best 2.4 GHz Channel</h2>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">20 MHz</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <p id="kpi-best-24" class="font-mono text-mono-xl tabular-nums text-dark-on-surface" data-design-text-token="mono-xl">CH 11</p>
+          <span class="font-mono text-mono-sm tabular-nums text-dark-primary" data-design-text-token="mono-sm">2462 MHz</span>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-dark-outline-variant">
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Airtime Util</span>
+          <span id="kpi-24-util" class="font-mono text-mono-sm tabular-nums text-dark-primary" data-design-text-token="mono-sm">14% · Clear</span>
+        </div>
+      </article>
+
+      <!-- KPI 2: Best 5 GHz Channel -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Best 5 GHz Channel</h2>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">80 MHz</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <p id="kpi-best-5" class="font-mono text-mono-xl tabular-nums text-dark-secondary" data-design-text-token="mono-xl">CH 36</p>
+          <span class="font-mono text-mono-sm tabular-nums text-dark-secondary" data-design-text-token="mono-sm">5180 MHz</span>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-dark-outline-variant">
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">UNII-1 Band</span>
+          <span id="kpi-5-util" class="font-mono text-mono-sm tabular-nums text-dark-primary" data-design-text-token="mono-sm">6% · No DFS</span>
+        </div>
+      </article>
+
+      <!-- KPI 3: Gateway vs Internet Ping -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Gateway vs Internet Ping</h2>
+          <span class="material-symbols-outlined text-[18px] text-dark-primary" aria-hidden="true">speed</span>
+        </header>
+        <div class="flex items-baseline gap-gutter-sm">
+          <p id="kpi-gw-ping" class="font-mono text-mono-xl tabular-nums text-dark-primary" data-design-text-token="mono-xl">2.1 ms</p>
+          <span class="font-mono text-mono-md tabular-nums text-dark-on-surface-variant" data-design-text-token="mono-md">/</span>
+          <p id="kpi-wan-ping" class="font-mono text-mono-lg tabular-nums text-dark-on-surface" data-design-text-token="mono-lg">14.8 ms</p>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-dark-outline-variant">
+          <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant" data-design-text-token="mono-sm">192.168.1.1 → 1.1.1.1</span>
+          <span class="font-mono text-mono-sm tabular-nums text-dark-primary" data-design-text-token="mono-sm">0.0% loss</span>
+        </div>
+      </article>
+
+      <!-- KPI 4: Connected LAN Devices -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-label text-label-sm uppercase text-dark-on-surface-variant" data-design-text-token="label-sm">Connected LAN Devices</h2>
+          <span class="material-symbols-outlined text-[18px] text-dark-secondary" aria-hidden="true">lan</span>
+        </header>
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <p id="kpi-lan-count" class="font-mono text-mono-xl tabular-nums text-dark-on-surface" data-design-text-token="mono-xl">18</p>
+          <span class="font-mono text-mono-sm tabular-nums text-dark-primary" data-design-text-token="mono-sm">2.4 Gbps Uplink</span>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-xs border-t border-dark-outline-variant">
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">14 Wireless · 4 Wired</span>
+          <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant" data-design-text-token="mono-sm">/24 Subnet</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- INTERACTIVE CHANNEL SPECTRUM CHART -->
+    <section class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md relative">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">RF Channel Spectrum Analyzer</h2>
+            <span id="spectrum-band-badge" class="px-gutter-sm py-0.5 rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">5 GHz · UNII-1/2/3</span>
+          </div>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Hover any signal lobe to inspect SSID, BSSID, RSSI (dBm), and channel width (MHz).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="inline-flex items-center p-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant">
+            <button id="chart-band-5" type="button" class="px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-secondary font-mono text-mono-sm font-semibold transition-colors duration-state-change">
+              <span data-design-text-token="mono-sm">5 GHz</span>
+            </button>
+            <button id="chart-band-24" type="button" class="px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant font-mono text-mono-sm transition-colors duration-state-change hover:text-dark-on-surface">
+              <span data-design-text-token="mono-sm">2.4 GHz</span>
+            </button>
+          </div>
+          <div class="hidden md:flex items-center gap-gutter-md pl-gutter-sm border-l border-dark-outline-variant">
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm text-dark-on-surface-variant"><span class="w-2 h-2 rounded-full bg-dark-primary"></span>Optimal</span>
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm text-dark-on-surface-variant"><span class="w-2 h-2 rounded-full bg-warning"></span>Overlap</span>
+            <span class="inline-flex items-center gap-1.5 font-body text-body-sm text-dark-on-surface-variant"><span class="w-2 h-2 rounded-full bg-dark-error"></span>Congested</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Interactive SVG Spectrum Chart -->
+      <div class="relative w-full overflow-x-auto">
+        <svg id="spectrum-svg" viewBox="0 0 1120 280" class="w-full min-w-[720px] h-[280px] select-none" role="img" aria-label="Interactive WiFi Channel Spectrum Chart">
+          <!-- Grid & Y-axis rendered by JS -->
+          <g id="spectrum-grid"></g>
+          <!-- Signal curves rendered by JS -->
+          <g id="spectrum-curves"></g>
+          <!-- X-axis channel labels rendered by JS -->
+          <g id="spectrum-xaxis"></g>
+        </svg>
+
+        <!-- Floating Hover Tooltip -->
+        <div id="spectrum-tooltip" hidden class="pointer-events-none absolute z-30 min-w-[230px] rounded bg-dark-surface-container-high border border-dark-outline px-gutter-md py-gutter-sm shadow-lg">
+          <div class="flex items-center justify-between gap-gutter-md mb-gutter-xs pb-gutter-xs border-b border-dark-outline-variant">
+            <span id="tt-ssid" class="font-title text-title-md text-dark-on-surface font-semibold">Studio_5G_Core</span>
+            <span id="tt-status" class="font-label text-label-sm px-1.5 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container">Optimal</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-gutter-md gap-y-1 font-mono text-mono-sm tabular-nums">
+            <span class="text-dark-on-surface-variant">BSSID</span>
+            <span id="tt-bssid" class="text-dark-on-surface text-right">74:83:C2:9A:14:02</span>
+            <span class="text-dark-on-surface-variant">RSSI</span>
+            <span id="tt-rssi" class="text-dark-primary text-right">-44 dBm</span>
+            <span class="text-dark-on-surface-variant">Channel</span>
+            <span id="tt-channel" class="text-dark-secondary text-right">CH 36 (80 MHz)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABBED TELEMETRY VIEWS -->
+    <!-- COMPONENT: tabs-with-icon -->
+    <section data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="flex flex-col gap-gutter-md">
+      <div role="tablist" aria-label="Telemetry detail views" class="inline-flex flex-wrap items-center gap-gutter-xs p-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant self-start">
+        <button role="tab" id="tab-5ghz" aria-selected="true" aria-controls="panel-5ghz" tabindex="0" data-tab-target="5ghz" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-dark-secondary" aria-hidden="true">wifi</span>
+          <span data-design-text-token="label-lg">5 GHz</span>
+        </button>
+        <button role="tab" id="tab-24ghz" aria-selected="false" aria-controls="panel-24ghz" tabindex="-1" data-tab-target="24ghz" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">router</span>
+          <span data-design-text-token="label-lg">2.4 GHz</span>
+        </button>
+        <button role="tab" id="tab-walktest" aria-selected="false" aria-controls="panel-walktest" tabindex="-1" data-tab-target="walktest" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">directions_walk</span>
+          <span data-design-text-token="label-lg">Walk-Test &amp; Heatmap</span>
+        </button>
+        <button role="tab" id="tab-lan" aria-selected="false" aria-controls="panel-lan" tabindex="-1" data-tab-target="lan" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">devices</span>
+          <span data-design-text-token="label-lg">LAN Devices</span>
+        </button>
+        <button role="tab" id="tab-diagnostics" aria-selected="false" aria-controls="panel-diagnostics" tabindex="-1" data-tab-target="diagnostics" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">checklist</span>
+          <span data-design-text-token="label-lg">Diagnostics &amp; Cafe/Router Checklist</span>
+        </button>
+      </div>
+
+      <!-- PANEL 1: 5 GHz -->
+      <div role="tabpanel" id="panel-5ghz" aria-labelledby="tab-5ghz" tabindex="0" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+        <div class="lg:col-span-8 bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
+            <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Detected 5 GHz Access Points</h3>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-secondary" data-design-text-token="mono-sm">6 BSSIDs · UNII-1 / UNII-3</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">SSID</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">BSSID</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">Channel / Width</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant text-right">RSSI</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dark-outline-variant" id="table-5ghz-body">
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface font-medium">Studio_5G_Core</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">74:83:C2:9A:14:02</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-secondary">CH 36 · 80 MHz</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-dark-primary text-right">-44 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Optimal</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface">Studio_Guest_5G</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">74:83:C2:9A:14:03</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-secondary">CH 149 · 80 MHz</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-dark-primary text-right">-51 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Optimal</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface">Neighbor_Mesh_5G</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">AC:84:C6:41:8E:10</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-secondary">CH 52 · 80 MHz (DFS)</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-warning text-right">-67 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-surface-container-high text-warning border border-warning/30 font-label text-label-sm">Overlap</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface">Cafe_Roastery_5G</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">D8:07:B6:22:9F:C4</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-secondary">CH 157 · 40 MHz</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-dark-error text-right">-74 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-error-container text-dark-on-error-container font-label text-label-sm">Congested</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="lg:col-span-4 bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">5 GHz Channel Strategy</h3>
+          <div class="p-gutter-md rounded bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm uppercase text-dark-secondary">Recommended Primary</span>
+            <span class="font-mono text-mono-lg tabular-nums text-dark-on-surface">CH 36 · 80 MHz</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Zero co-channel neighbors detected in UNII-1. Noise floor -94 dBm (SNR 50 dB).</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm font-mono text-mono-sm tabular-nums">
+            <div class="flex justify-between py-1 border-b border-dark-outline-variant">
+              <span class="text-dark-on-surface-variant">Noise Floor</span>
+              <span class="text-dark-primary">-94 dBm</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-dark-outline-variant">
+              <span class="text-dark-on-surface-variant">DFS Radar Events</span>
+              <span class="text-dark-primary">0 (24h)</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-dark-on-surface-variant">PHY Rate (TX/RX)</span>
+              <span class="text-dark-secondary">1201 / 1081 Mbps</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PANEL 2: 2.4 GHz -->
+      <div role="tabpanel" id="panel-24ghz" aria-labelledby="tab-24ghz" tabindex="0" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+        <div class="lg:col-span-8 bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
+            <h3 class="font-title text-title-md text-dark-on-surface">Detected 2.4 GHz Access Points</h3>
+            <span class="font-mono text-mono-sm tabular-nums text-warning">High Density · 20 MHz Enforced</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">SSID</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">BSSID</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">Channel / Width</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant text-right">RSSI</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-dark-outline-variant">
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface font-medium">Studio_IoT_24</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">74:83:C2:9A:14:01</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">CH 11 · 20 MHz</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-dark-primary text-right">-48 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm">Optimal</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface">xfinitywifi</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">E4:5F:01:7B:33:A8</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">CH 6 · 40 MHz</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-dark-error text-right">-62 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-error-container text-dark-on-error-container font-label text-label-sm">Congested</span></td>
+                </tr>
+                <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface">HP-Print-LaserJet</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">3C:2A:F4:19:08:71</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">CH 1 · 20 MHz</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-warning text-right">-71 dBm</td>
+                  <td class="px-gutter-md py-gutter-sm text-right"><span class="px-2 py-0.5 rounded-full bg-dark-surface-container-high text-warning border border-warning/30 font-label text-label-sm">Overlap</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="lg:col-span-4 bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-title text-title-md text-dark-on-surface">2.4 GHz Interference Notes</h3>
+          <div class="p-gutter-md rounded bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm uppercase text-dark-primary">Best Non-Overlapping</span>
+            <span class="font-mono text-mono-lg tabular-nums text-dark-on-surface">CH 11 (2462 MHz)</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant">Avoid CH 6 due to neighboring 40 MHz wide-channel bleed from xfinitywifi.</span>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PANEL 3: WALK-TEST & HEATMAP -->
+      <div role="tabpanel" id="panel-walktest" aria-labelledby="tab-walktest" tabindex="0" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+          <div>
+            <h3 class="font-title text-title-md text-dark-on-surface">Zone RSSI Walk-Test &amp; Signal Heatmap</h3>
+            <p class="font-body text-body-sm text-dark-on-surface-variant">Measured 5 GHz signal attenuation across studio zones.</p>
+          </div>
+          <button id="record-sample-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface font-label text-label-lg hover:border-dark-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-dark-secondary" aria-hidden="true">add_location_alt</span>
+            <span>Record Zone Sample</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+          <div class="p-gutter-md rounded bg-dark-primary-container/30 border border-dark-primary/40 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Studio Desk (AP Core)</span>
+              <span class="font-mono text-mono-md tabular-nums text-dark-primary font-semibold">-42 dBm</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">940 Mbps · 1.8 ms · Optimal</span>
+          </div>
+          <div class="p-gutter-md rounded bg-dark-primary-container/20 border border-dark-primary/30 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Main Lounge</span>
+              <span class="font-mono text-mono-md tabular-nums text-dark-primary font-semibold">-53 dBm</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">780 Mbps · 2.4 ms · Optimal</span>
+          </div>
+          <div class="p-gutter-md rounded bg-dark-secondary-container/20 border border-dark-secondary/30 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Conference Pod</span>
+              <span class="font-mono text-mono-md tabular-nums text-dark-secondary font-semibold">-59 dBm</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">610 Mbps · 3.1 ms · Good</span>
+          </div>
+          <div class="p-gutter-md rounded bg-dark-surface-container-high border border-warning/30 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Kitchenette</span>
+              <span class="font-mono text-mono-md tabular-nums text-warning font-semibold">-68 dBm</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">320 Mbps · 5.6 ms · Fair</span>
+          </div>
+          <div class="p-gutter-md rounded bg-dark-error-container/30 border border-dark-error/40 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Patio Corner</span>
+              <span class="font-mono text-mono-md tabular-nums text-dark-error font-semibold">-78 dBm</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">85 Mbps · 14.2 ms · Dead Zone</span>
+          </div>
+          <div class="p-gutter-md rounded bg-dark-primary-container/20 border border-dark-primary/30 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-dark-on-surface">Server Closet</span>
+              <span class="font-mono text-mono-md tabular-nums text-dark-primary font-semibold">-46 dBm</span>
+            </div>
+            <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">910 Mbps · 1.5 ms · Optimal</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 4: LAN DEVICES -->
+      <div role="tabpanel" id="panel-lan" aria-labelledby="tab-lan" tabindex="0" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-md overflow-hidden">
+        <div class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
+          <h3 class="font-title text-title-md text-dark-on-surface">Active LAN Clients</h3>
+          <span class="font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">Subnet 192.168.1.0/24 · DHCP Active</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-dark-outline-variant bg-dark-surface-container-low">
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">Hostname</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">IP Address</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">MAC Address</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant">Interface</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant text-right">RSSI / Link</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-dark-on-surface-variant text-right">Ping</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-dark-outline-variant">
+              <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface font-medium">MacBook-Pro-M3</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">192.168.1.42</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">A4:83:E7:19:4B:C0</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-secondary">5 GHz · WiFi 6E</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-primary text-right">-44 dBm</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-primary text-right">1.9 ms</td>
+              </tr>
+              <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface font-medium">Synology-NAS-01</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">192.168.1.10</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">00:11:32:9C:55:1A</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface-variant">eth0 · 2.5GbE</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-primary text-right">2500 Mbps</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-primary text-right">0.4 ms</td>
+              </tr>
+              <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface font-medium">iPhone-16-Pro</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">192.168.1.88</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">6E:12:4A:D0:81:99</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-secondary">5 GHz · WiFi 6</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-primary text-right">-52 dBm</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-primary text-right">3.2 ms</td>
+              </tr>
+              <tr class="hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-dark-on-surface font-medium">Sonos-Patio-Arc</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface">192.168.1.114</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-dark-on-surface-variant">5C:AA:FD:31:02:E4</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-dark-on-surface-variant">2.4 GHz · 20 MHz</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-warning text-right">-72 dBm</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm tabular-nums text-warning text-right">11.4 ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 5: DIAGNOSTICS & CAFE/ROUTER CHECKLIST -->
+      <div role="tabpanel" id="panel-diagnostics" aria-labelledby="tab-diagnostics" tabindex="0" hidden class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+        <div class="lg:col-span-7 bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h3 class="font-title text-title-md text-dark-on-surface">Cafe &amp; Router Optimization Checklist</h3>
+            <span id="checklist-progress" class="font-mono text-mono-sm tabular-nums text-dark-primary">4 / 5 Verified</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm" id="checklist-items">
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer hover:bg-dark-surface-container-high">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked class="checklist-cb rounded border-dark-outline bg-dark-surface text-dark-primary focus:ring-dark-primary">
+                <span class="font-body text-body-md text-dark-on-surface">Lock 2.4 GHz channel width to 20 MHz (CH 1, 6, or 11)</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-primary">PASS</span>
+            </label>
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer hover:bg-dark-surface-container-high">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked class="checklist-cb rounded border-dark-outline bg-dark-surface text-dark-primary focus:ring-dark-primary">
+                <span class="font-body text-body-md text-dark-on-surface">Use 80 MHz channel width on 5 GHz UNII-1 (CH 36)</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-primary">PASS</span>
+            </label>
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer hover:bg-dark-surface-container-high">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked class="checklist-cb rounded border-dark-outline bg-dark-surface text-dark-primary focus:ring-dark-primary">
+                <span class="font-body text-body-md text-dark-on-surface">Isolate Guest / Cafe SSID on separate VLAN with client isolation</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-primary">PASS</span>
+            </label>
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer hover:bg-dark-surface-container-high">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" checked class="checklist-cb rounded border-dark-outline bg-dark-surface text-dark-primary focus:ring-dark-primary">
+                <span class="font-body text-body-md text-dark-on-surface">Configure low-latency DNS (1.1.1.1 / 9.9.9.9)</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-primary">PASS</span>
+            </label>
+            <label class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded bg-dark-surface-container-low border border-dark-outline-variant cursor-pointer hover:bg-dark-surface-container-high">
+              <span class="flex items-center gap-gutter-sm">
+                <input type="checkbox" class="checklist-cb rounded border-dark-outline bg-dark-surface text-dark-primary focus:ring-dark-primary">
+                <span class="font-body text-body-md text-dark-on-surface">Deploy secondary mesh node near Patio Corner (-78 dBm)</span>
+              </span>
+              <span class="font-mono text-mono-sm text-warning">PENDING</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h3 class="font-title text-title-md text-dark-on-surface">Path &amp; DNS Diagnostics</h3>
+          <div class="flex flex-col gap-gutter-sm font-mono text-mono-sm tabular-nums">
+            <div class="flex justify-between py-gutter-xs border-b border-dark-outline-variant">
+              <span class="text-dark-on-surface-variant">Default Gateway</span>
+              <span class="text-dark-on-surface">192.168.1.1 (2.1 ms)</span>
+            </div>
+            <div class="flex justify-between py-gutter-xs border-b border-dark-outline-variant">
+              <span class="text-dark-on-surface-variant">Primary DNS</span>
+              <span class="text-dark-primary">1.1.1.1 (6.4 ms)</span>
+            </div>
+            <div class="flex justify-between py-gutter-xs border-b border-dark-outline-variant">
+              <span class="text-dark-on-surface-variant">MTU Path Size</span>
+              <span class="text-dark-on-surface">1500 bytes</span>
+            </div>
+            <div class="flex justify-between py-gutter-xs border-b border-dark-outline-variant">
+              <span class="text-dark-on-surface-variant">Jitter (RFC 3550)</span>
+              <span class="text-dark-primary">0.8 ms</span>
+            </div>
+            <div class="flex justify-between py-gutter-xs">
+              <span class="text-dark-on-surface-variant">Bufferbloat Grade</span>
+              <span class="text-dark-primary">A+ (+4 ms under load)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const spectrumData = {
+        '5': {
+          channels: [36, 40, 44, 48, 52, 56, 60, 64, 100, 149, 153, 157, 161, 165],
+          aps: [
+            { ssid: 'Studio_5G_Core', bssid: '74:83:C2:9A:14:02', ch: 36, width: 80, rssi: -44, status: 'Optimal', color: '#10B981', centerIdx: 1.5, span: 3.2 },
+            { ssid: 'Neighbor_Mesh_5G', bssid: 'AC:84:C6:41:8E:10', ch: 52, width: 80, rssi: -67, status: 'Overlap', color: '#F59E0B', centerIdx: 5.5, span: 3.0 },
+            { ssid: 'Studio_Guest_5G', bssid: '74:83:C2:9A:14:03', ch: 149, width: 80, rssi: -51, status: 'Optimal', color: '#06B6D4', centerIdx: 10.5, span: 3.2 },
+            { ssid: 'Cafe_Roastery_5G', bssid: 'D8:07:B6:22:9F:C4', ch: 157, width: 40, rssi: -74, status: 'Congested', color: '#F43F5E', centerIdx: 11.8, span: 1.8 }
+          ]
+        },
+        '24': {
+          channels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+          aps: [
+            { ssid: 'HP-Print-LaserJet', bssid: '3C:2A:F4:19:08:71', ch: 1, width: 20, rssi: -71, status: 'Overlap', color: '#F59E0B', centerIdx: 0.5, span: 2.2 },
+            { ssid: 'xfinitywifi', bssid: 'E4:5F:01:7B:33:A8', ch: 6, width: 40, rssi: -62, status: 'Congested', color: '#F43F5E', centerIdx: 5.0, span: 4.0 },
+            { ssid: 'Studio_IoT_24', bssid: '74:83:C2:9A:14:01', ch: 11, width: 20, rssi: -48, status: 'Optimal', color: '#10B981', centerIdx: 10.0, span: 2.2 }
+          ]
+        }
+      };
+
+      let currentBand = '5';
+      let demoMode = true;
+      const svg = document.getElementById('spectrum-svg');
+      const gridG = document.getElementById('spectrum-grid');
+      const curvesG = document.getElementById('spectrum-curves');
+      const xaxisG = document.getElementById('spectrum-xaxis');
+      const tooltip = document.getElementById('spectrum-tooltip');
+
+      function rssiToY(rssi) {
+        // -30 dBm -> y=24, -100 dBm -> y=235
+        const clamped = Math.max(-100, Math.min(-30, rssi));
+        return 24 + ((-30 - clamped) / 70) * 211;
+      }
+
+      function renderSpectrum(band) {
+        currentBand = band;
+        const data = spectrumData[band];
+        const padLeft = 56;
+        const padRight = 24;
+        const width = 1120 - padLeft - padRight;
+        const baseY = 235;
+
+        // Grid lines
+        gridG.innerHTML = '';
+        [-30, -50, -70, -90].forEach((dbm) => {
+          const y = rssiToY(dbm);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', padLeft);
+          line.setAttribute('x2', 1120 - padRight);
+          line.setAttribute('y1', y);
+          line.setAttribute('y2', y);
+          line.setAttribute('stroke', '#1E293B');
+          line.setAttribute('stroke-dasharray', '4 4');
+          gridG.appendChild(line);
+
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', padLeft - 10);
+          label.setAttribute('y', y + 4);
+          label.setAttribute('text-anchor', 'end');
+          label.setAttribute('fill', '#94A3B8');
+          label.setAttribute('font-size', '11');
+          label.setAttribute('font-family', 'JetBrains Mono, monospace');
+          label.textContent = dbm + ' dBm';
+          gridG.appendChild(label);
+        });
+
+        // X-axis channels
+        xaxisG.innerHTML = '';
+        const step = width / (data.channels.length - 1);
+        data.channels.forEach((ch, idx) => {
+          const x = padLeft + idx * step;
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', x);
+          text.setAttribute('y', 260);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', '#94A3B8');
+          text.setAttribute('font-size', '11');
+          text.setAttribute('font-family', 'JetBrains Mono, monospace');
+          text.textContent = 'CH ' + ch;
+          xaxisG.appendChild(text);
+        });
+
+        // Curves
+        curvesG.innerHTML = '';
+        data.aps.forEach((ap) => {
+          const cx = padLeft + ap.centerIdx * step;
+          const halfW = (ap.span * step) / 2;
+          const topY = rssiToY(ap.rssi);
+          const x1 = Math.max(padLeft, cx - halfW);
+          const x2 = Math.min(1120 - padRight, cx + halfW);
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const d = `M ${x1} ${baseY} C ${x1 + halfW * 0.35} ${baseY}, ${cx - halfW * 0.45} ${topY}, ${cx} ${topY} C ${cx + halfW * 0.45} ${topY}, ${x2 - halfW * 0.35} ${baseY}, ${x2} ${baseY} Z`;
+          path.setAttribute('d', d);
+          path.setAttribute('fill', ap.color);
+          path.setAttribute('fill-opacity', '0.16');
+          path.setAttribute('stroke', ap.color);
+          path.setAttribute('stroke-width', '2');
+          path.style.cursor = 'pointer';
+          path.style.transition = 'fill-opacity 120ms ease';
+
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', cx);
+          dot.setAttribute('cy', topY);
+          dot.setAttribute('r', '4');
+          dot.setAttribute('fill', ap.color);
+          dot.style.pointerEvents = 'none';
+
+          const showTip = (evt) => {
+            path.setAttribute('fill-opacity', '0.32');
+            document.getElementById('tt-ssid').textContent = ap.ssid;
+            document.getElementById('tt-bssid').textContent = ap.bssid;
+            document.getElementById('tt-rssi').textContent = ap.rssi + ' dBm';
+            document.getElementById('tt-channel').textContent = `CH ${ap.ch} (${ap.width} MHz)`;
+            const st = document.getElementById('tt-status');
+            st.textContent = ap.status;
+            st.className = 'font-label text-label-sm px-1.5 py-0.5 rounded-full ' + (
+              ap.status === 'Optimal' ? 'bg-dark-primary-container text-dark-on-primary-container' :
+              ap.status === 'Overlap' ? 'bg-dark-surface-container-high text-warning border border-warning/30' :
+              'bg-dark-error-container text-dark-on-error-container'
+            );
+            const rect = svg.parentElement.getBoundingClientRect();
+            const left = Math.min(rect.width - 245, Math.max(8, evt.clientX - rect.left + 12));
+            const top = Math.max(8, evt.clientY - rect.top - 96);
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+            tooltip.hidden = false;
+          };
+          const hideTip = () => {
+            path.setAttribute('fill-opacity', '0.16');
+            tooltip.hidden = true;
+          };
+
+          path.addEventListener('mouseenter', showTip);
+          path.addEventListener('mousemove', showTip);
+          path.addEventListener('mouseleave', hideTip);
+
+          curvesG.appendChild(path);
+          curvesG.appendChild(dot);
+        });
+      }
+
+      renderSpectrum('5');
+
+      // Band switcher on chart
+      const btn5 = document.getElementById('chart-band-5');
+      const btn24 = document.getElementById('chart-band-24');
+      const bandBadge = document.getElementById('spectrum-band-badge');
+
+      btn5.addEventListener('click', () => {
+        btn5.className = 'px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-secondary font-mono text-mono-sm font-semibold transition-colors duration-state-change';
+        btn24.className = 'px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant font-mono text-mono-sm transition-colors duration-state-change hover:text-dark-on-surface';
+        bandBadge.textContent = '5 GHz · UNII-1/2/3';
+        renderSpectrum('5');
+      });
+
+      btn24.addEventListener('click', () => {
+        btn24.className = 'px-gutter-sm py-1 rounded-sm bg-dark-surface-container-high text-dark-primary font-mono text-mono-sm font-semibold transition-colors duration-state-change';
+        btn5.className = 'px-gutter-sm py-1 rounded-sm text-dark-on-surface-variant font-mono text-mono-sm transition-colors duration-state-change hover:text-dark-on-surface';
+        bandBadge.textContent = '2.4 GHz · 2412–2472 MHz';
+        renderSpectrum('24');
+      });
+
+      // Tabs interactivity
+      const tabs = document.querySelectorAll('[role="tab"]');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((t) => {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-lg transition-colors duration-state-change hover:text-dark-on-surface';
+          });
+          panels.forEach((p) => { p.hidden = true; });
+
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface font-label text-label-lg transition-colors duration-state-change';
+          const targetId = tab.getAttribute('aria-controls');
+          const panel = document.getElementById(targetId);
+          if (panel) panel.hidden = false;
+        });
+      });
+
+      // Demo mode toggle
+      const demoBtn = document.getElementById('demo-mode-toggle');
+      const demoThumb = document.getElementById('demo-mode-thumb');
+      demoBtn.addEventListener('click', () => {
+        demoMode = !demoMode;
+        demoBtn.setAttribute('aria-checked', String(demoMode));
+        if (demoMode) {
+          demoBtn.classList.replace('bg-dark-outline', 'bg-dark-primary');
+          demoThumb.classList.replace('translate-x-1', 'translate-x-6');
+          document.getElementById('live-status-text').textContent = 'AP Connected';
+        } else {
+          demoBtn.classList.replace('bg-dark-primary', 'bg-dark-outline');
+          demoThumb.classList.replace('translate-x-6', 'translate-x-1');
+          document.getElementById('live-status-text').textContent = 'Snapshot Locked';
+        }
+      });
+
+      // Scan Network CTA interaction
+      const scanBtn = document.getElementById('scan-network-btn');
+      const scanLabel = document.getElementById('scan-btn-label');
+      scanBtn.addEventListener('click', () => {
+        scanBtn.disabled = true;
+        scanLabel.textContent = 'Scanning RF...';
+        setTimeout(() => {
+          const score = demoMode ? (89 + Math.floor(Math.random() * 7)) : 92;
+          document.getElementById('health-score-value').textContent = String(score);
+          document.getElementById('health-score-label').textContent = `Optimal (${score}/100)`;
+          const arc = document.getElementById('health-gauge-arc');
+          arc.setAttribute('stroke-dashoffset', String(119.38 * (1 - score / 100)));
+          document.getElementById('kpi-gw-ping').textContent = (1.8 + Math.random() * 0.6).toFixed(1) + ' ms';
+          document.getElementById('kpi-wan-ping').textContent = (13.9 + Math.random() * 1.8).toFixed(1) + ' ms';
+          scanLabel.textContent = 'Scan Network';
+          scanBtn.disabled = false;
+        }, 900);
+      });
+
+      // Checklist progress
+      const cbs = document.querySelectorAll('.checklist-cb');
+      const progressEl = document.getElementById('checklist-progress');
+      cbs.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const checked = Array.from(cbs).filter((c) => c.checked).length;
+          progressEl.textContent = `${checked} / ${cbs.length} Verified`;
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

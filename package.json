@@ -1,0 +1,32 @@
+{
+  "name": "netpulse-telemetry",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first WiFi analyzer, network diagnostics and router optimization dashboard",
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "start:open": "node scripts/start-open.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:release": "tsc --noEmit && npm test && npm run build"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "playwright-core": "^1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
