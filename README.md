@@ -13,6 +13,20 @@ The UI is converted from `design-reference.html` into modular React components w
 - **Offline-first PWA & cross-tab sync** — installable PWA with `navigator.onLine` detection, network-first cached read-only APIs while offline, versioned Service Worker caches with automatic cleanup of stale buckets on activate, and `BroadcastChannel`/`localStorage` events that refresh history and comparisons across open tabs.
 - **Automated testing** — 119 passing Vitest unit/integration tests (22 files) plus Playwright E2E coverage for the persistence lifecycle, offline simulation, Huawei ONT automation and security headers, all gated by `npm run verify:release` (`tsc --noEmit && npm test && npm run build`).
 
+### Screenshots
+
+Captured in **Demo Mode** with synthetic network data — no real SSIDs, BSSIDs or credentials. Regenerate with `npm run build && npm run screenshots`.
+
+![NetPulse Telemetry dashboard with health score, KPI cards and RF channel spectrum analyzer](docs/screenshots/dashboard.png)
+
+| Channel optimizer & 5 GHz strategy | Path diagnostics & router guide |
+| --- | --- |
+| ![5 GHz channel optimizer with regulatory profile and strategy](docs/screenshots/channel-optimizer.png) | ![Router configuration guide and path diagnostics](docs/screenshots/diagnostics.png) |
+
+| Walk-test & RSSI heatmap | LAN device discovery |
+| --- | --- |
+| ![Zone RSSI walk-test and signal heatmap](docs/screenshots/walktest-heatmap.png) | ![Active LAN clients with baseline and trust status](docs/screenshots/lan-devices.png) |
+
 ---
 
 ## Quick start
