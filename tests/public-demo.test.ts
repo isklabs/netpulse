@@ -43,6 +43,9 @@ describe('public demo guardrails', () => {
     expect(isPublicDemoRequestAllowed('GET', '/api/router-apply')).toBe(false);
     expect(isPublicDemoRequestAllowed('POST', '/api/security')).toBe(false);
     expect(isPublicDemoRequestAllowed('POST', '/api/router')).toBe(true);
+    expect(isPublicDemoRequestAllowed('POST', '/api/waitlist')).toBe(true);
+    expect(isPublicDemoRequestAllowed('PUT', '/api/waitlist')).toBe(false);
+    expect(isPublicDemoRequestAllowed('DELETE', '/api/waitlist')).toBe(false);
     expect(isPublicDemoRequestAllowed('GET', '/api/unknown')).toBe(false);
     expect(isPublicDemoBlockedPath('/api/passwords/extra')).toBe(true);
     expect(isPublicDemoBlockedPath('/api/router-apply')).toBe(true);

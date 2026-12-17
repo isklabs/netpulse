@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
+import { LandingAnalytics } from '@/components/landing/LandingAnalytics';
 import { LandingPage } from '@/components/landing/LandingPage';
 
 export const metadata: Metadata = {
@@ -9,5 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage(): ReactElement {
-  return <LandingPage />;
+  const analyticsEnabled = process.env.VERCEL === '1' || process.env.NETPULSE_ENABLE_ANALYTICS === '1';
+  return (
+    <>
+      <LandingPage />
+      {analyticsEnabled ? <LandingAnalytics /> : null}
+    </>
+  );
 }

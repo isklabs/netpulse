@@ -61,10 +61,12 @@ README, the landing page, and `/demo` are the product surface. Keep them honest 
 ## Deployment notes
 
 - Vercel auto-deploys `main`. Production needs the env var `NETPULSE_PUBLIC_DEMO=1` (optional: `NETPULSE_PUBLIC_DEMO_SECRET`) so `/demo` works without exposing OS tooling.
+- Waitlist delivery (optional env): `NETPULSE_WAITLIST_EMAIL` (default `ilham@teknohere.com`, sendm8 email-in-URL AJAX relay — click the first confirmation email from `notify@sendm8.com`) or `NETPULSE_WAITLIST_WEBHOOK_URL` (Formspree/Zapier JSON webhook). Landing-page click tracking uses first-party Vercel Web Analytics on Vercel (`VERCEL=1`) or with `NETPULSE_ENABLE_ANALYTICS=1`; events are filtered to `/` only.
 - After deploying, verify:
   - `/` and `/demo` return 200 on the public URL.
   - `/api/scan?mode=live` returns `"source": "demo"` (Demo Mode is forced).
   - `/api/passwords` and `/api/router-apply` return `403`.
+  - `POST /api/waitlist` with an authenticated landing-page cookie returns `{ "ok": true }` and arrives at the configured email/webhook.
 - Keep the README `[Live Demo on Vercel](...)` link pointed at a domain that is publicly reachable (not behind Vercel SSO / Deployment Protection).
 - Serverless function `export const maxDuration` values must be within Vercel plan limits (Pro: 1–1800s; Hobby: 1–300s).
 

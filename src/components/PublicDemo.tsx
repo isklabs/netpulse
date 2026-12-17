@@ -65,6 +65,12 @@ export function PublicDemo(): ReactElement {
 
           <div className="flex items-center gap-gutter-md shrink-0">
             <a
+              href="/#windows-beta"
+              className="hidden sm:inline font-label text-bp-label-md text-signal-lime hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-lime rounded-bp-sm"
+            >
+              Windows beta
+            </a>
+            <a
               href="/#setup"
               className="font-label text-bp-label-md text-signal-lime hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-lime rounded-bp-sm"
             >

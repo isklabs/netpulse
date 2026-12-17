@@ -11,7 +11,7 @@ The UI is converted from `design-reference.html` into modular React components w
 - **Resilient persistence** — crash-safe atomic JSON stores on local disk with graceful fallback to a bounded in-memory store when the filesystem is read-only/ephemeral (e.g. serverless), FIFO eviction under configurable file/byte caps, and lazy 30-day auto-pruning of diagnostics history.
 - **Security & data integrity** — strict Content-Security-Policy and HTTP security headers, loopback-only Host/Origin/Sec-Fetch-Site guards, per-boot HttpOnly session token against CSRF/DNS rebinding, per-client sliding-window rate limiting (`429` + `Retry-After`), CSV exports with formula-injection sanitization and UTF-8 BOM, and prototype-pollution-safe JSON import/restore with strict schema, numeric and depth validation.
 - **Offline-first PWA & cross-tab sync** — installable PWA with `navigator.onLine` detection, network-first cached read-only APIs while offline, versioned Service Worker caches with automatic cleanup of stale buckets on activate, and `BroadcastChannel`/`localStorage` events that refresh history and comparisons across open tabs.
-- **Automated testing** — 123 passing Vitest unit/integration tests (23 files) plus Playwright E2E coverage for the persistence lifecycle, offline simulation, Huawei ONT automation and security headers, all gated by `npm run verify:release` (`tsc --noEmit && npm test && npm run build`).
+- **Automated testing** — 127 passing Vitest unit/integration tests (24 files) plus Playwright E2E coverage for the persistence lifecycle, offline simulation, Huawei ONT automation and security headers, all gated by `npm run verify:release` (`tsc --noEmit && npm test && npm run build`).
 
 ### Screenshots
 
@@ -25,6 +25,15 @@ The landing page embeds a 33-second muted, captioned walkthrough of the public d
 - `public/media/netpulse-tour-poster.webp` — poster frame for reduced-motion/first paint
 
 It autoplays only when scrolled into view, loops, respects `prefers-reduced-motion`, and exposes a visible Play/Pause button.
+
+### Windows desktop beta waitlist
+
+The landing page includes a `#windows-beta` section (`src/components/landing/WindowsBetaWaitlist.tsx`) backed by `POST /api/waitlist` to validate demand for a one-click Windows installer before building it:
+
+- **Validation & abuse guards** — strict email normalization, optional use-case allowlist, bounded pain text, hidden honeypot, 4 KiB body cap, and a per-IP sliding-window limit (5 requests / 10 minutes, `429` + `Retry-After`).
+- **Storage & delivery** — persists entries to `.data/waitlist.json` (capped at 500, best-effort on serverless) and forwards each signup to `NETPULSE_WAITLIST_WEBHOOK_URL` (Formspree/Zapier/Make/etc.) when set, otherwise to sendm8's email-in-URL relay for `NETPULSE_WAITLIST_EMAIL` (default `ilham@teknohere.com`; the first submission sends a one-time confirmation email from `notify@sendm8.com` and queued signups are delivered after confirmation; no-signup limit is 200 submissions/month).
+- **Public demo guardrail** — `/api/waitlist` is the only marketing mutation allowed on hosted demo hosts (alongside the `/api/router` dry-run); all credential, router-apply and other mutating routes stay blocked.
+- **Click tracking** — hosted landing page renders `LandingAnalytics` (`@vercel/analytics/next`) only when `VERCEL=1` or `NETPULSE_ENABLE_ANALYTICS=1`, with `beforeSend` filtering to URL path `/` only. Custom events: `windows_beta_cta_click` (`hero`, `nav`, `mobile_menu`), `windows_beta_waitlist_submit`, `windows_beta_waitlist_success`, `windows_beta_waitlist_error`. Email addresses are never included in analytics events; the self-hosted app, `/app`, `/demo` and API routes are filtered out.
 
 ![NetPulse Telemetry landing page — Signal Blueprint design](docs/screenshots/landing.png)
 
@@ -281,6 +290,7 @@ Regulatory nuance (Permenkominfo No. 2/2023): 5150–5350 MHz (CH 36–64) is le
 | `/api/collector?mode=live` | GET | Background collector state, last/next sample, `.data` disk usage |
 | `/api/diagnostics-history?mode=live` | DELETE | Clear live local diagnostics history (requires loopback Host/XFF, matching Origin/Referer, `X-Requested-With: XMLHttpRequest`, and `{confirm:true}`) |
 | `/api/passwords?mode=…` | GET/POST | Saved profile list; POST `{name}` reveals one key |
+| `/api/waitlist` | POST | Windows desktop beta waitlist signup (validated, rate-limited, persisted locally, forwarded to sendm8/webhook; allowed on public demo only for POST) |
 
 All route handlers are `runtime = 'nodejs'` (child_process, dgram, dns) and `dynamic = 'force-dynamic'`.
 
@@ -292,7 +302,7 @@ All route handlers are `runtime = 'nodejs'` (child_process, dgram, dns) and `dyn
 npm test
 ```
 
-Current suite: **123 tests / 23 files** (including Playwright-driven E2E tests), covering:
+Current suite: **127 tests / 24 files** (including Playwright-driven E2E tests), covering:
 
 - Windows `netsh` networks + interface parsing (BSSID blocks, BSS Load, inferred width, security)
 - Linux `nmcli` escaped-colon terse parsing and `iwlist` cells

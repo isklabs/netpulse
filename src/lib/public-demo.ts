@@ -14,6 +14,7 @@ const PUBLIC_DEMO_SAFE_API_PREFIXES = [
   '/api/lan-scan',
   '/api/history',
   '/api/report',
+  '/api/waitlist',
 ] as const;
 
 /** Never available in a public demo, even on localhost. */
@@ -39,11 +40,13 @@ export function isPublicDemoAllowedPath(pathname: string): boolean {
 
 /**
  * Public demo hosts may reach only demo-safe API routes. Mutating requests are
- * limited to the router dry-run endpoint (forced to demo mode server-side).
+ * limited to the router dry-run endpoint (forced to demo mode server-side) and
+ * the marketing landing page's Windows beta waitlist form.
  */
 export function isPublicDemoRequestAllowed(method: string, pathname: string): boolean {
   if (!isPublicDemoAllowedPath(pathname)) return false;
   const normalized = method.toUpperCase();
   if (normalized === 'GET' || normalized === 'HEAD') return true;
+  if (pathname === '/api/waitlist' && normalized === 'POST') return true;
   return pathname === '/api/router' && normalized === 'POST';
 }

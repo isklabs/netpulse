@@ -1,14 +1,17 @@
 'use client';
 
+import { track } from '@vercel/analytics';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { BpIcon, SignalMark, type BpIconName } from './BpIcon';
 import { ProductTourVideo } from './ProductTourVideo';
+import { WindowsBetaWaitlist } from './WindowsBetaWaitlist';
 
 const GITHUB_URL = 'https://github.com/isklabs/netpulse';
 
 const NAV_LINKS = [
   { label: 'Product', href: '#tour' },
   { label: 'Live Demo', href: '/demo' },
+  { label: 'Windows Beta', href: '#windows-beta' },
   { label: 'Security', href: '#security' },
   { label: 'FAQ', href: '#faq' },
 ];
@@ -333,8 +336,9 @@ const FAQS: Array<{ question: string; answer: ReactNode }> = [
     answer: (
       <>
         No. NetPulse Telemetry runs locally on your machine bound to 127.0.0.1. There is no cloud backend, no
-        account, and no analytics telemetry. The hosted <code className="font-mono text-[13px]">/demo</code> route
-        uses synthetic data only.
+        account, and no app analytics telemetry. Only the hosted landing page counts visits and Windows-beta
+        waitlist clicks with first-party Vercel Web Analytics; the hosted{' '}
+        <code className="font-mono text-[13px]">/demo</code> route uses synthetic data only.
       </>
     ),
   },
@@ -428,12 +432,15 @@ export function LandingPage(): ReactElement {
             <span className="font-mono text-bp-mono-label text-ink-secondary uppercase hidden sm:inline">Telemetry</span>
           </a>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-gutter-xl">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-gutter-lg">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                className="font-label text-bp-label-md text-ink-secondary hover:text-ink transition-colors duration-state-change"
+                onClick={() => {
+                  if (link.href === '#windows-beta') track('windows_beta_cta_click', { location: 'nav' });
+                }}
+                className="font-label text-bp-label-md text-ink-secondary hover:text-ink transition-colors duration-state-change whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -458,19 +465,22 @@ export function LandingPage(): ReactElement {
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((open) => !open)}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface text-on-surface border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface text-on-surface border border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric-indigo"
             >
               <BpIcon name={mobileMenuOpen ? 'close' : 'menu'} size={20} />
             </button>
           </div>
         </div>
         {mobileMenuOpen ? (
-          <nav aria-label="Mobile" className="md:hidden border-t border-outline bg-paper px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
+          <nav aria-label="Mobile" className="lg:hidden border-t border-outline bg-paper px-gutter-lg py-gutter-md flex flex-col gap-gutter-md">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => {
+                  if (link.href === '#windows-beta') track('windows_beta_cta_click', { location: 'mobile_menu' });
+                  setMobileMenuOpen(false);
+                }}
                 className="font-label text-bp-label-md text-ink-secondary hover:text-ink"
               >
                 {link.label}
@@ -507,13 +517,21 @@ export function LandingPage(): ReactElement {
                 <a href="/demo" className={PRIMARY_BTN}>
                   <span className="font-label text-bp-label-lg">Open live demo</span>
                 </a>
+                <a
+                  href="#windows-beta"
+                  onClick={() => track('windows_beta_cta_click', { location: 'hero' })}
+                  className={INK_BTN}
+                >
+                  <span className="font-label text-bp-label-lg">Join Windows beta</span>
+                  <BpIcon name="arrowRight" size={16} />
+                </a>
                 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={GHOST_BTN}>
                   <span className="font-label text-bp-label-lg">View on GitHub</span>
                 </a>
               </div>
 
               <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
-                {['MIT licensed', 'Runs on 127.0.0.1', '123 Vitest tests', 'Windows · Linux · macOS parsers'].map((chip) => (
+                {['MIT licensed', 'Runs on 127.0.0.1', '127 Vitest tests', 'Windows · Linux · macOS parsers'].map((chip) => (
                   <span
                     key={chip}
                     className="inline-flex items-center px-3 py-1.5 rounded-full bg-surface text-on-surface border border-outline"
@@ -628,7 +646,58 @@ export function LandingPage(): ReactElement {
           </div>
         </section>
 
-        {/* 4. PRINCIPLES STRIP */}
+        {/* 4. WINDOWS DESKTOP BETA WAITLIST */}
+        <section
+          id="windows-beta"
+          className="max-w-[1200px] mx-auto px-gutter-lg pb-section-md md:pb-section-lg scroll-mt-24"
+        >
+          <div className="bg-ink text-on-ink border border-outline-strong rounded-bp-xl bp-hard-shadow-md overflow-hidden">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg lg:gap-gutter-xl p-gutter-md sm:p-gutter-lg md:p-gutter-xl items-center">
+              <div className="lg:col-span-7 flex flex-col gap-gutter-md">
+                <span className={`${EYEBROW} text-signal-lime`}>WINDOWS DESKTOP APP · BETA WAITLIST</span>
+                <h2 className="font-grotesk text-bp-headline-lg-mobile md:text-bp-headline-lg text-on-ink text-balance">
+                  Windows app — join the beta.
+                </h2>
+                <p className="font-body text-bp-body-lg text-ink-muted max-w-prose text-pretty">
+                  The local dashboard still needs Node.js and a terminal. I&apos;m validating a one-click Windows
+                  installer: bundled runtime, guided Location Services setup, and the same loopback-only privacy
+                  model. Join the beta list and tell me what your Wi-Fi keeps doing wrong.
+                </p>
+                <ul className="flex flex-col gap-gutter-sm pt-gutter-xs">
+                  {[
+                    'One-click .exe installer — no Node.js, npm or terminal',
+                    'Guided preflight for Location Services, WLAN service and Wi-Fi adapter',
+                    'Same local-only architecture: 127.0.0.1, no account, MIT licensed',
+                  ].map((item) => (
+                    <li key={item} className="flex items-start gap-gutter-sm">
+                      <BpIcon name="checkCircle" size={18} className="shrink-0 text-signal-lime mt-0.5" />
+                      <span className="font-body text-bp-body-md text-on-ink">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                  <a
+                    href="/demo"
+                    className="font-label text-bp-label-md text-signal-lime hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-lime rounded-bp-sm"
+                  >
+                    Try the live demo first →
+                  </a>
+                  <span className="font-mono text-bp-mono-sm text-ink-muted uppercase">
+                    No spam · one email when ready
+                  </span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 w-full">
+                <div className="bg-paper text-on-paper rounded-bp-lg border border-outline-strong p-gutter-md sm:p-gutter-lg bp-hard-shadow-sm">
+                  <WindowsBetaWaitlist />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. PRINCIPLES STRIP */}
         <section className="border-y border-outline bg-surface">
           <div className="max-w-[1200px] mx-auto px-gutter-lg">
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline">
@@ -645,8 +714,8 @@ export function LandingPage(): ReactElement {
                 },
                 {
                   n: '03',
-                  title: 'No telemetry',
-                  text: 'Zero analytics beacons or crash reporters. The only telemetry is the RF data you inspect.',
+                  title: 'No app telemetry',
+                  text: 'The self-hosted app sends zero analytics or crash reports. This hosted landing page counts visits and beta-waitlist clicks with first-party Vercel Web Analytics only.',
                 },
               ].map((item) => (
                 <div key={item.n} className="py-gutter-lg md:px-gutter-lg first:md:pl-0 last:md:pr-0 flex items-start gap-gutter-md">
@@ -1030,11 +1099,11 @@ export function LandingPage(): ReactElement {
 
               <div className="col-span-12 lg:col-span-5 grid grid-cols-3 gap-gutter-md">
                 <div className="bg-paper border border-outline rounded-bp-lg p-gutter-md text-center">
-                  <span className="font-grotesk text-bp-headline-lg text-ink tabular-nums block">123</span>
+                  <span className="font-grotesk text-bp-headline-lg text-ink tabular-nums block">127</span>
                   <span className="font-mono text-bp-mono-sm text-ink-secondary uppercase mt-1 block">Vitest tests</span>
                 </div>
                 <div className="bg-paper border border-outline rounded-bp-lg p-gutter-md text-center">
-                  <span className="font-grotesk text-bp-headline-lg text-ink tabular-nums block">23</span>
+                  <span className="font-grotesk text-bp-headline-lg text-ink tabular-nums block">24</span>
                   <span className="font-mono text-bp-mono-sm text-ink-secondary uppercase mt-1 block">Test files</span>
                 </div>
                 <div className="bg-paper border border-outline rounded-bp-lg p-gutter-md text-center">
